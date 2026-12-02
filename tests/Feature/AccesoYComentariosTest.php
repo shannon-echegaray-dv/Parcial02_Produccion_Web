@@ -46,6 +46,18 @@ class AccesoYComentariosTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_el_administrador_del_seeder_puede_ingresar_al_panel(): void
+    {
+        $this->post(route('login.store'), [
+            'email' => \Database\Seeders\AdministradorSeeder::EMAIL,
+            'password' => \Database\Seeders\AdministradorSeeder::PASSWORD,
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->get(route('admin.dashboard'))->assertOk();
+
+        $this->seed(\Database\Seeders\AdministradorSeeder::class);
+        $this->assertSame(1, User::where('email', \Database\Seeders\AdministradorSeeder::EMAIL)->count());
+    }
+
     public function test_el_login_del_administrador_entra_al_panel_y_las_cuentas_inactivas_se_rechazan(): void
     {
         $administrador = $this->cuenta('administracion@ejemplo.test', RolUsuario::Admin);

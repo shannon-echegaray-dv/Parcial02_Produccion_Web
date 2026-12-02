@@ -32,11 +32,12 @@ Catálogo persistente de City Farmac en Laravel 13. Las migraciones crean las ta
 
    ```powershell
    php artisan migrate --seed
-   php artisan usuarios:crear-admin admin@cityfarmac.com
    npm ci
    npm run build
    php artisan serve
    ```
+
+El seeder crea un administrador de ejemplo: **`admin@cityfarmac.com`** con contraseña **`admin12345`** (definidos en `database/seeders/AdministradorSeeder.php`). Cambiala antes de publicar el sitio. Para crear otro administrador con una contraseña propia, usá `php artisan usuarios:crear-admin correo@ejemplo.com`.
 
 Abrí [el sitio público](http://127.0.0.1:8000) o [el panel](http://127.0.0.1:8000/admin). Si la aplicación ocupa otro puerto, usá la dirección que muestra Artisan.
 
