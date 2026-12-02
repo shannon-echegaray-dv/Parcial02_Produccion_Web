@@ -23,21 +23,22 @@
     </div>
 
     <section class="rounded-xl border border-gray-200 bg-white">
-        <form class="flex flex-wrap items-end gap-3 border-b border-gray-200 px-5 py-4 sm:px-6" method="get" action="{{ route('admin.categorias.index') }}">
-            <label class="block text-sm font-semibold text-gray-700">
-                Filtrar por categoría
-                <select class="mt-2 block rounded-lg border border-gray-300 bg-white p-2 font-normal text-gray-800" name="padre">
+        <form class="admin-filters" method="get" action="{{ route('admin.categorias.index') }}">
+            <label class="filter-field">
+                Categoría
+                <select class="filter-control" name="padre" data-submit-on-change>
                     <option value="">Todas las categorías principales</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->nombre }}" @selected($parentCategory === $category->nombre)>{{ $category->nombre }}</option>
                     @endforeach
                 </select>
             </label>
-            <button class="rounded-lg border border-green-200 px-3 py-2 text-sm font-semibold text-green-800 hover:bg-green-50" type="submit">Filtrar</button>
+            <x-admin.filter-actions :url="route('admin.categorias.index')" />
         </form>
+        @php($summary = $categoryRows->total().' '.($categoryRows->total() === 1 ? 'categoría' : 'categorías'))
         <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-4 sm:px-6">
             <h2 class="font-sans text-lg font-bold text-gray-900">Listado de categorías</h2>
-            <p class="text-sm text-gray-500">{{ count($categoryRows) }} categorías</p>
+            <p class="text-sm text-gray-500">{{ $summary }}</p>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full min-w-[48rem] text-left text-sm">
@@ -77,11 +78,12 @@
                         </tr>
                     @endforeach
                     @if ($categoryRows->isEmpty())
-                        <tr><td class="px-4 py-10 text-center text-gray-600" colspan="5">No hay subcategorías para mostrar</td></tr>
+                        <tr><td class="px-4 py-10 text-center text-gray-600" colspan="5">No hay categorías para mostrar.</td></tr>
                     @endif
                 </tbody>
             </table>
         </div>
+        {{ $categoryRows->onEachSide(1)->links('components.admin.pagination') }}
     </section>
 </section>
 @endsection

@@ -28,7 +28,8 @@ class ProductoController extends Controller
         return view('admin.products', [
             'categories' => $categories,
             'subcategories' => Categoria::whereNotNull('categoria_padre_id')->with('padre')->orderBy('nombre')->get(),
-            'filteredProducts' => Producto::with(['categoria.padre', 'marca'])->enCategoria($categoria, $subcategoria)->orderBy('id')->get(),
+            'filteredProducts' => Producto::with(['categoria.padre', 'marca'])
+                ->enCategoria($categoria, $subcategoria)->orderBy('id')->paginate(10)->withQueryString(),
             'selectedCategory' => $categoria?->nombre ?? '',
             'selectedSubcategory' => $subcategoria?->nombre ?? '',
         ]);

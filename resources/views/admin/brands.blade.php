@@ -18,41 +18,61 @@
     </div>
 
     <section class="rounded-xl border border-gray-200 bg-white">
-        <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-4 sm:px-6">
-            <h2 class="font-sans text-lg font-bold text-gray-900">Listado de marcas</h2>
-            <p class="text-sm text-gray-500">{{ count($brands) }} marcas</p>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[32rem] text-left text-sm">
-                <thead class="bg-gray-50 text-xs font-bold uppercase text-gray-500">
-                    <tr>
-                        <th class="px-4 py-3">Nombre</th>
-                        <th class="px-4 py-3">Estado</th>
-                        <th class="px-4 py-3">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @foreach ($brands as $brand)
+        <form class="admin-filters" action="{{ route('admin.marcas.index') }}" method="get" data-live-filter="admin-brand-results">
+            <label class="filter-field">
+                Buscar
+                <input class="filter-control" type="search" name="buscar" value="{{ $search }}" placeholder="Nombre de la marca" maxlength="100" data-filter-search>
+            </label>
+            <label class="filter-field">
+                Estado
+                <select class="filter-control" name="estado">
+                    <option value="">Todos los estados</option>
+                    <option value="activas" @selected($selectedStatus === 'activas')>Activas</option>
+                    <option value="inactivas" @selected($selectedStatus === 'inactivas')>Inactivas</option>
+                </select>
+            </label>
+            <x-admin.filter-actions :url="route('admin.marcas.index')" />
+            <p class="sr-only" role="status" data-filter-announcement></p>
+        </form>
+        @php($summary = $brands->total().' '.($brands->total() === 1 ? 'marca' : 'marcas'))
+        <div id="admin-brand-results" data-filter-results data-summary="{{ $summary }}">
+            <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-4 sm:px-6">
+                <h2 class="font-sans text-lg font-bold text-gray-900" tabindex="-1" data-filter-heading>Listado de marcas</h2>
+                <p class="text-sm text-gray-500">{{ $summary }}</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[32rem] text-left text-sm">
+                    <thead class="bg-gray-50 text-xs font-bold uppercase text-gray-500">
                         <tr>
-                            <td class="px-4 py-4 font-semibold text-gray-900">{{ $brand->nombre }}</td>
-                            <td class="px-4 py-4"><x-admin.status :active="$brand->activo" active-label="Activa" inactive-label="Inactiva" /></td>
-                            <td class="px-4 py-4">
-                                <div class="flex items-center gap-2">
-                                    <a class="inline-flex items-center rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-50" href="{{ route('admin.marcas.edit', $brand->id) }}" aria-label="Modificar marca" title="Modificar marca">
-                                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 0 1 2.97 2.97L8.25 19.036 4.5 19.5l.464-3.75L16.862 4.487Z" />
-                                        </svg>
-                                    </a>
-                                    <x-admin.action :action="route('admin.marcas.estado', $brand->id)" :estado="!$brand->activo" :label="$brand->activo ? 'Inactivar' : 'Activar'" />
-                                </div>
-                            </td>
+                            <th class="px-4 py-3">Nombre</th>
+                            <th class="px-4 py-3">Estado</th>
+                            <th class="px-4 py-3">Acciones</th>
                         </tr>
-                    @endforeach
-                    @if ($brands === [])
-                        <tr><td class="px-4 py-10 text-center text-gray-600" colspan="3">No hay marcas para mostrar.</td></tr>
-                    @endif
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach ($brands as $brand)
+                            <tr>
+                                <td class="px-4 py-4 font-semibold text-gray-900">{{ $brand->nombre }}</td>
+                                <td class="px-4 py-4"><x-admin.status :active="$brand->activo" active-label="Activa" inactive-label="Inactiva" /></td>
+                                <td class="px-4 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <a class="inline-flex items-center rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-50" href="{{ route('admin.marcas.edit', $brand->id) }}" aria-label="Modificar marca" title="Modificar marca">
+                                            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 0 1 2.97 2.97L8.25 19.036 4.5 19.5l.464-3.75L16.862 4.487Z" />
+                                            </svg>
+                                        </a>
+                                        <x-admin.action :action="route('admin.marcas.estado', $brand->id)" :estado="!$brand->activo" :label="$brand->activo ? 'Inactivar' : 'Activar'" />
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                        @if ($brands->isEmpty())
+                            <tr><td class="px-4 py-10 text-center text-gray-600" colspan="3">No hay marcas para mostrar.</td></tr>
+                        @endif
+                    </tbody>
+                </table>
+            </div>
+            {{ $brands->onEachSide(1)->links('components.admin.pagination') }}
         </div>
     </section>
 </section>

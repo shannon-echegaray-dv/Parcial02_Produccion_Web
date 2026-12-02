@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Marca;
+use App\Support\Busqueda;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,9 +14,20 @@ use Illuminate\View\View;
 
 class MarcaController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.brands', ['brands' => Marca::orderBy('nombre')->get()]);
+        $search = Busqueda::texto($request->query('buscar'));
+        $status = $request->query('estado');
+        $selectedStatus = in_array($status, ['activas', 'inactivas'], true) ? $status : '';
+
+        $brands = Marca::query()
+            ->when($search !== '', fn ($query) => $query->whereRaw(
+                "LOWER(nombre) LIKE LOWER(?) ESCAPE '!'", [Busqueda::patron($search)],
+            ))
+            ->when($selectedStatus !== '', fn ($query) => $query->where('activo', $selectedStatus === 'activas'))
+            ->orderBy('nombre')->orderBy('id')->paginate(10)->withQueryString();
+
+        return view('admin.brands', compact('brands', 'search', 'selectedStatus'));
     }
 
     public function create(): View

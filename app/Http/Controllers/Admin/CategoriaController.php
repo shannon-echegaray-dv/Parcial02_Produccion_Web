@@ -20,9 +20,10 @@ class CategoriaController extends Controller
         [$padre] = $catalogo->filtrosDeCategoria($categories, $request->query('padre'));
         $isViewingSubcategories = $padre !== null;
         $parentCategory = $padre?->nombre ?? '';
-        $categoryRows = $padre
-            ? $padre->hijas()->with('padre')->withCount('productos')->orderBy('nombre')->get()
-            : Categoria::principales()->withCount(['productos', 'productosDeHijas'])->orderBy('nombre')->get();
+        $query = $padre
+            ? $padre->hijas()->with('padre')->withCount('productos')
+            : Categoria::principales()->withCount(['productos', 'productosDeHijas']);
+        $categoryRows = $query->orderBy('nombre')->orderBy('id')->paginate(10)->withQueryString();
 
         return view('admin.categories', compact('categories', 'categoryRows', 'isViewingSubcategories', 'parentCategory'));
     }

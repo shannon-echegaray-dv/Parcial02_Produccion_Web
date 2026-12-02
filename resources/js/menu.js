@@ -1,17 +1,23 @@
-const button = document.querySelector('[data-menu-toggle]');
-
-if (button) {
+for (const button of document.querySelectorAll('[data-menu-toggle]')) {
     const menu = document.getElementById(button.getAttribute('aria-controls'));
 
-    button.addEventListener('click', () => {
-        const isHidden = menu.classList.toggle('hidden');
-        button.setAttribute('aria-expanded', String(!isHidden));
-        button.setAttribute('aria-label', isHidden ? 'Abrir menú' : 'Cerrar menú');
-    });
+    if (!menu) {
+        continue;
+    }
 
+    menu.dataset.collapsibleMenu = '';
+    button.hidden = false;
+
+    function setOpen(isOpen) {
+        menu.toggleAttribute('data-menu-open', isOpen);
+        button.setAttribute('aria-expanded', String(isOpen));
+        button.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
+    }
+
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
     menu.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
-            button.click();
+            setOpen(false);
             button.focus();
         }
     });

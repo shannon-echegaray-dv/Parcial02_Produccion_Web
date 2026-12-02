@@ -1,22 +1,35 @@
-const category = document.querySelector('#category-select');
-const subcategory = document.querySelector('#subcategory-select[data-dependent]');
+export function syncSubcategories(form, selected) {
+    const category = form.querySelector('#category-select');
+    const subcategory = form.querySelector('#subcategory-select[data-dependent]');
 
-if (category && subcategory) {
-    const options = [...subcategory.options].filter((option) => option.dataset.parentCategory);
+    if (!category || !subcategory) {
+        return;
+    }
 
-    const updateOptions = () => {
-        subcategory.disabled = category.value === '';
-
-        for (const option of options) {
-            option.disabled = option.dataset.parentCategory !== category.value;
-            option.hidden = option.disabled;
+    let hasSubcategories = false;
+    for (const option of subcategory.options) {
+        if (!option.dataset.parentCategory) {
+            continue;
         }
 
-        if (subcategory.selectedOptions[0]?.disabled) {
-            subcategory.value = '';
-        }
-    };
+        const matches = option.dataset.parentCategory === category.value;
+        option.disabled = !matches;
+        option.hidden = !matches;
+        hasSubcategories ||= matches;
+    }
 
-    category.addEventListener('change', updateOptions);
-    updateOptions();
+    subcategory.disabled = !hasSubcategories;
+
+    if (selected !== undefined) {
+        const index = [...subcategory.options].findIndex(option => !option.disabled && option.value === selected);
+        subcategory.selectedIndex = Math.max(0, index);
+    } else if (subcategory.selectedOptions[0]?.disabled) {
+        subcategory.selectedIndex = 0;
+    }
+}
+
+const category = document.getElementById('category-select');
+if (category?.form) {
+    syncSubcategories(category.form);
+    category.addEventListener('change', () => syncSubcategories(category.form));
 }

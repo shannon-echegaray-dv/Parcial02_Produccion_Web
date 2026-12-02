@@ -14,19 +14,19 @@
             @csrf
             <label class="block text-sm font-semibold text-gray-700">
                 Nombre
-                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="text" name="nombre" value="{{ old('nombre') }}" autocomplete="name" maxlength="255" required>
+                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="text" name="nombre" value="{{ is_string(old('nombre')) ? old('nombre') : '' }}" autocomplete="name" maxlength="120" required>
             </label>
             <label class="block text-sm font-semibold text-gray-700">
                 Email
-                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required>
+                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="email" name="email" value="{{ is_string(old('email')) ? old('email') : '' }}" autocomplete="email" maxlength="255" required>
             </label>
             <label class="block text-sm font-semibold text-gray-700">
                 Contraseña
-                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="password" name="password" autocomplete="new-password" minlength="8" required>
+                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required>
             </label>
             <label class="block text-sm font-semibold text-gray-700">
                 Confirmación de contraseña
-                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="password" name="password_confirmation" autocomplete="new-password" minlength="8" required>
+                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="password" name="password_confirmation" autocomplete="new-password" minlength="8" maxlength="72" required>
             </label>
             <button class="w-full rounded-lg bg-green-700 p-2 text-sm font-bold text-white hover:bg-green-800" type="submit">Registrarme</button>
             <p class="text-center text-sm text-gray-600">¿Ya tenés una cuenta? <a class="font-semibold text-green-800 hover:underline" href="{{ route('login') }}">Iniciá sesión</a></p>

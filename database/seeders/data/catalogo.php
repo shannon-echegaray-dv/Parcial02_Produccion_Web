@@ -445,7 +445,6 @@ return [
     'comentarios' => [
         [
             'id' => 1,
-            'author' => 'Lucía M.',
             'comment' => 'Me resultó muy cómodo para sumar a mi rutina diaria.',
             'rating' => 5,
             'date' => '2026-09-18',
@@ -454,7 +453,6 @@ return [
         ],
         [
             'id' => 2,
-            'author' => 'Carolina R.',
             'comment' => 'El producto llegó en buen estado y era lo que esperaba.',
             'rating' => 5,
             'date' => '2026-09-23',
@@ -463,7 +461,6 @@ return [
         ],
         [
             'id' => 3,
-            'author' => 'Daniela P.',
             'comment' => 'Tiene buena duración y es fácil de aplicar.',
             'rating' => 4,
             'date' => '2026-09-20',
@@ -472,7 +469,6 @@ return [
         ],
         [
             'id' => 4,
-            'author' => 'Camila G.',
             'comment' => 'Deja el pelo suave y con una sensación liviana.',
             'rating' => 4,
             'date' => '2026-09-25',
@@ -481,7 +477,6 @@ return [
         ],
         [
             'id' => 5,
-            'author' => 'Marina F.',
             'comment' => 'Lo incorporé a mi cuidado diario y me resultó práctico.',
             'rating' => 5,
             'date' => '2026-09-27',
@@ -490,7 +485,6 @@ return [
         ],
         [
             'id' => 6,
-            'author' => 'Sofía L.',
             'comment' => 'Lo usé durante una semana y me gustó la textura.',
             'rating' => 4,
             'date' => '2026-09-29',
@@ -499,7 +493,6 @@ return [
         ],
         [
             'id' => 7,
-            'author' => 'Julián A.',
             'comment' => 'Me gustaría probarlo durante más tiempo.',
             'rating' => 3,
             'date' => '2026-09-30',
