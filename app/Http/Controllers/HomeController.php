@@ -2,15 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Catalogo;
+use App\Models\Producto;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function index(Catalogo $catalogo): View
+    public function index(): View
     {
-        return view('public.home', [
-            'products' => $catalogo->productosConRanking()->where('featured', true)->take(6),
-        ]);
+        $mejorRanqueados = Producto::visibles()->conRanking()
+            ->orderByDesc('ranking')
+            ->orderBy('id')
+            ->limit(10)
+            ->get()
+            ->modelKeys();
+
+        $products = Producto::visibles()->conRanking()
+            ->with(['categoria.padre', 'marca'])
+            ->where(fn (Builder $query) => $query->where('destacado', true)->orWhereIn('id', $mejorRanqueados))
+            ->inRandomOrder()
+            ->limit(6)
+            ->get();
+
+        return view('public.home', compact('products'));
     }
 }

@@ -29,7 +29,7 @@
                 <select class="mt-2 block rounded-lg border border-gray-300 bg-white p-2 font-normal text-gray-800" name="padre">
                     <option value="">Todas las categorías principales</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category['name'] }}" @selected($parentCategory === $category['name'])>{{ $category['name'] }}</option>
+                        <option value="{{ $category->nombre }}" @selected($parentCategory === $category->nombre)>{{ $category->nombre }}</option>
                     @endforeach
                 </select>
             </label>
@@ -53,20 +53,20 @@
                 <tbody class="divide-y divide-gray-100">
                     @foreach ($categoryRows as $category)
                         <tr>
-                            <td class="px-4 py-4 font-semibold text-gray-900">{{ $category['name'] }}</td>
-                            <td class="px-4 py-4 text-gray-700">{{ $category['parent'] ?? '—' }}</td>
-                            <td class="px-4 py-4 text-gray-700">{{ $category['productCount'] }}</td>
-                            <td class="px-4 py-4"><x-admin.status :active="$category['active']" active-label="Activa" inactive-label="Inactiva" /></td>
+                            <td class="px-4 py-4 font-semibold text-gray-900">{{ $category->nombre }}</td>
+                            <td class="px-4 py-4 text-gray-700">{{ $category->padre?->nombre ?? '—' }}</td>
+                            <td class="px-4 py-4 text-gray-700">{{ $category->productos_count + ($category->productos_de_hijas_count ?? 0) }}</td>
+                            <td class="px-4 py-4"><x-admin.status :active="$category->activo" active-label="Activa" inactive-label="Inactiva" /></td>
                             <td class="px-4 py-4">
                                 <div class="flex items-center gap-2">
-                                    <a class="inline-flex items-center rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-50" href="{{ route('admin.categorias.edit', $category['id']) }}" aria-label="Modificar categoría" title="Modificar categoría">
+                                    <a class="inline-flex items-center rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-50" href="{{ route('admin.categorias.edit', $category->id) }}" aria-label="Modificar categoría" title="Modificar categoría">
                                         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 0 1 2.97 2.97L8.25 19.036 4.5 19.5l.464-3.75L16.862 4.487Z" />
                                         </svg>
                                     </a>
-                                    <x-admin.action :action="route('admin.categorias.estado', $category['id'])" :label="$category['active'] ? 'Inactivar' : 'Activar'" />
-                                    @if ($category['parent'] === null)
-                                        <a class="inline-flex items-center rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-50" href="{{ route('admin.categorias.index', ['padre' => $category['name']]) }}" aria-label="Ver subcategorías" title="Ver subcategorías">
+                                    <x-admin.action :action="route('admin.categorias.estado', $category->id)" :estado="!$category->activo" :label="$category->activo ? 'Inactivar' : 'Activar'" />
+                                    @if ($category->categoria_padre_id === null)
+                                        <a class="inline-flex items-center rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-50" href="{{ route('admin.categorias.index', ['padre' => $category->nombre]) }}" aria-label="Ver subcategorías" title="Ver subcategorías">
                                             <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 6.75h15m-15 5.25h10.5m-10.5 5.25h6" />
                                             </svg>

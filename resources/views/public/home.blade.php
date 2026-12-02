@@ -23,9 +23,11 @@
             <a class="pb-1 text-sm font-bold text-green-800 hover:underline" href="{{ route('productos.index') }}">Ver todos los productos</a>
         </div>
         <div class="grid grid-flow-row grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-5 max-sm:gap-3">
-            @foreach ($products as $product)
+            @forelse ($products as $product)
                 <x-product-card :product="$product" />
-            @endforeach
+            @empty
+                <p class="col-span-full text-gray-600">No hay productos disponibles.</p>
+            @endforelse
         </div>
     </div>
 </section>

@@ -14,8 +14,8 @@
         <nav aria-label="Administración" class="rounded-xl border border-gray-200 bg-white p-3">
             <p class="px-3 py-2 text-xs font-bold uppercase text-gray-500">Administración</p>
             <div class="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
-                @foreach (config('catalogo.rutas_panel') as $sectionKey => $sectionRoute)
-                    <a class="block rounded-lg px-3 py-2 text-sm font-semibold {{ request()->routeIs(str_replace('.index', '.*', $sectionRoute)) ? 'bg-green-50 text-green-800' : 'text-gray-700 hover:bg-gray-50' }}" href="{{ route($sectionRoute) }}">{{ config('catalogo.secciones.'.$sectionKey) }}</a>
+                @foreach (config('panel.rutas_panel') as $sectionKey => $sectionRoute)
+                    <a class="block rounded-lg px-3 py-2 text-sm font-semibold {{ request()->routeIs(str_replace('.index', '.*', $sectionRoute)) ? 'bg-green-50 text-green-800' : 'text-gray-700 hover:bg-gray-50' }}" href="{{ route($sectionRoute) }}">{{ config('panel.secciones.'.$sectionKey) }}</a>
                 @endforeach
             </div>
         </nav>

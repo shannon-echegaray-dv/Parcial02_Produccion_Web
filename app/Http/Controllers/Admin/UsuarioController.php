@@ -3,27 +3,27 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\Catalogo;
+use App\Support\PanelDemo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class UsuarioController extends Controller
 {
-    public function index(Catalogo $catalogo): View
+    public function index(PanelDemo $panel): View
     {
         return view('admin.users', [
-            'users' => $catalogo->registros('usuarios'),
+            'users' => $panel->registros('usuarios'),
         ]);
     }
 
-    public function create(Catalogo $catalogo): View
+    public function create(PanelDemo $panel): View
     {
-        return $this->form($catalogo, null);
+        return $this->form($panel, null);
     }
 
-    public function edit(Catalogo $catalogo, string $id): View
+    public function edit(PanelDemo $panel, string $id): View
     {
-        return $this->form($catalogo, $catalogo->buscar('usuarios', $id));
+        return $this->form($panel, $panel->buscar('usuarios', $id));
     }
 
     public function store(): RedirectResponse
@@ -31,26 +31,26 @@ class UsuarioController extends Controller
         return back()->with('success', 'Alta de usuario simulada.');
     }
 
-    public function update(Catalogo $catalogo, string $id): RedirectResponse
+    public function update(PanelDemo $panel, string $id): RedirectResponse
     {
-        $catalogo->buscar('usuarios', $id);
+        $panel->buscar('usuarios', $id);
 
         return back()->with('success', 'Edición de usuario simulada.');
     }
 
-    public function estado(Catalogo $catalogo, string $id): RedirectResponse
+    public function estado(PanelDemo $panel, string $id): RedirectResponse
     {
-        $usuario = $catalogo->buscar('usuarios', $id);
+        $usuario = $panel->buscar('usuarios', $id);
         $accion = $usuario['active'] ? 'Inactivación' : 'Activación';
 
         return back()->with('success', $accion.' de usuario simulada.');
     }
 
-    private function form(Catalogo $catalogo, ?array $formUser): View
+    private function form(PanelDemo $panel, ?array $formUser): View
     {
         return view('admin.user-form', [
             'formUser' => $formUser,
-            'profileOptions' => $catalogo->registros('perfiles')->pluck('name'),
+            'profileOptions' => $panel->registros('perfiles')->pluck('name'),
         ]);
     }
 }

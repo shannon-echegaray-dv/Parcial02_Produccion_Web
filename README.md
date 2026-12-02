@@ -1,31 +1,62 @@
-# City Farmac · Parcial 02
+# City Farmac · Parcial 03
 
-Migración del catálogo y el panel del Parcial 01 a Laravel 13. Las vistas están hechas con Blade y los datos de ejemplo se concentran en `config/catalogo.php`. Los formularios muestran avisos de simulación. La persistencia y la autenticación quedan para las próximas entregas.
+Catálogo persistente de City Farmac en Laravel 13. Las migraciones crean las tablas de categorías, marcas, productos y comentarios. El panel permite cargar, editar, activar o inactivar registros y moderar comentarios. El catálogo público lee los datos con Eloquent.
 
-[Repositorio de City Farmac](https://github.com/shannon-echegaray-dv/Parcial01_Produccion_Web)
+[Repositorio de City Farmac](https://github.com/shannon-echegaray-dv/Parcial01_Produccion_Web) · [Diagrama entidad-relación](docs/der-city-farmac.png)
 
 ## Requisitos
 
-- PHP 8.3 o superior con las extensiones requeridas por Laravel.
-- Composer 2.
-- Node.js 22.12 o superior y npm.
+- PHP 8.3 o superior con `pdo_mysql`, `fileinfo` y las extensiones de Laravel.
+- MySQL o MariaDB.
+- Composer 2, Node.js 22.12 o superior y npm.
 
-## Instalación en Windows
+## Instalación con Laragon
 
-Abrí una terminal en la carpeta del proyecto. Si usás Laragon, seleccioná PHP 8.3 o superior y comprobalo con `php -v`.
+1. Seleccioná PHP 8.3 o superior en Laragon, abrí una terminal y verificá la versión con `php -v`.
+2. Iniciá MySQL o MariaDB y creá una base de datos vacía. Podés ejecutar este SQL en HeidiSQL u otro cliente.
 
-```powershell
-composer install
-Copy-Item .env.example .env
-php artisan key:generate
-npm ci
-npm run build
-php artisan serve
-```
+   ```sql
+   CREATE DATABASE IF NOT EXISTS city_farmac CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
 
-Abrí [el sitio público](http://localhost:8000) o [el panel de administración](http://localhost:8000/admin). La aplicación usa sesiones en archivos para los mensajes de los formularios.
+3. Desde la carpeta del proyecto, instalá las dependencias y prepará el entorno.
 
-Para editar Blade, CSS o JavaScript durante el desarrollo, podés ejecutar `composer run dev` después de instalar las dependencias. Si configurás un servidor web propio, apuntá la raíz del sitio a `public/` y ajustá `APP_URL` en `.env`.
+   ```powershell
+   composer install
+   Copy-Item .env.example .env
+   php artisan key:generate
+   ```
+
+4. Ajustá `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` en `.env` para tu instalación.
+5. Creá las tablas, cargá los datos de ejemplo y levantá la aplicación.
+
+   ```powershell
+   php artisan migrate --seed
+   npm ci
+   npm run build
+   php artisan serve
+   ```
+
+Abrí [el sitio público](http://127.0.0.1:8000) o [el panel](http://127.0.0.1:8000/admin). Si la aplicación ocupa otro puerto, usá la dirección que muestra Artisan.
+
+Para editar Blade, CSS o JavaScript durante el desarrollo, ejecutá `composer run dev` después de instalar las dependencias. Si configurás Apache, apuntá la raíz del sitio a `public/`.
+
+### SQLite para una prueba local
+
+Con `pdo_sqlite` habilitado, también podés ejecutar la aplicación con `DB_CONNECTION=sqlite`. Dejá `DB_DATABASE` sin definir y creá el archivo `database/database.sqlite` antes de correr `php artisan migrate --seed`. El archivo de base local queda fuera de Git.
+
+## Datos de ejemplo
+
+`DatabaseSeeder` ejecuta `CatalogoSeeder`. Carga **20 productos**, **13 marcas**, **6 categorías principales**, **9 subcategorías** y **30 comentarios**. Conserva las imágenes, los nombres y los siete comentarios del Parcial 02. Incluye seis productos destacados, dos inactivos y comentarios aprobados y pendientes. Si el catálogo ya contiene registros, el seeder conserva los datos existentes.
+
+## Reglas del catálogo
+
+- Los productos, marcas y categorías se activan o inactivan mediante una baja lógica.
+- El sitio público muestra los productos activos con marca y categoría activas. Si la categoría tiene padre, el padre también debe estar activo.
+- El inicio elige hasta seis productos al azar entre los destacados y los diez mejor ranqueados que estén visibles.
+- El detalle calcula el promedio usando los comentarios aprobados. Al cambiar su aprobación desde el panel, se actualizan el listado público y el promedio.
+- El panel acepta imágenes JPG, PNG o WebP de hasta 2 MB. Las imágenes nuevas se guardan en `storage/app/public/productos` y se sirven mediante una ruta de Laravel.
+- El acceso, el registro, usuarios, perfiles y los envíos públicos de contacto y comentarios siguen en modo demostración.
 
 ## Sitio público
 
@@ -65,14 +96,8 @@ En el catálogo, `categoria`, `subcategoria`, `marca` y `orden` viajan como par�
 
 En categorías, el parámetro `padre` permite ver sus subcategorías. En comentarios, `producto` filtra por ID y `estado` permite elegir `activos` o `inactivos`. Para consultar las rutas de envío y de cambio de estado, ejecutá `php artisan route:list`.
 
-## Estructura
-
-- `app/Http/Controllers/` prepara los datos y recibe los formularios.
-- `config/catalogo.php` contiene los datos de ejemplo. `app/Support/Catalogo.php` los consulta como colecciones.
-- `resources/views/` contiene las vistas, layouts y componentes Blade.
-- `resources/css/` y `resources/js/` contienen los archivos fuente que compila Vite.
-- `public/img/` contiene las imágenes del catálogo.
-
 ## Pruebas
 
-Ejecutá `php artisan test` después de compilar los recursos para comprobar las rutas, los filtros, los formularios y la página 404.
+Con las dependencias instaladas, ejecutá `php artisan test`. Las pruebas usan SQLite en memoria y comprueban el seeder, la persistencia del ABM, el manejo de imágenes, la moderación, los filtros y las reglas de visibilidad.
+
+Las pruebas necesitan `pdo_sqlite` y `gd` en PHP.

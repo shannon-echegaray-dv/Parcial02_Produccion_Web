@@ -24,7 +24,7 @@
                 <select class="mt-2 block w-full rounded-lg border border-gray-300 bg-white p-2 font-normal text-gray-800" name="categoria" id="category-select">
                     <option value="">Todas las categorías</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category['name'] }}" @selected($selectedCategory === $category['name'])>{{ $category['name'] }}</option>
+                        <option value="{{ $category->nombre }}" @selected($selectedCategory === $category->nombre)>{{ $category->nombre }}</option>
                     @endforeach
                 </select>
             </label>
@@ -33,7 +33,7 @@
                 <select class="mt-2 block w-full rounded-lg border border-gray-300 bg-white p-2 font-normal text-gray-800" name="subcategoria" id="subcategory-select" data-dependent>
                     <option value="">Todas las subcategorías</option>
                     @foreach ($subcategories as $subcategory)
-                        <option value="{{ $subcategory['name'] }}" data-parent-category="{{ $subcategory['parent'] }}" @selected($selectedSubcategory === $subcategory['name'] && $selectedCategory === $subcategory['parent'])>{{ $subcategory['name'] }}</option>
+                        <option value="{{ $subcategory->nombre }}" data-parent-category="{{ $subcategory->padre->nombre }}" @selected($selectedSubcategory === $subcategory->nombre && $selectedCategory === $subcategory->padre->nombre)>{{ $subcategory->nombre }}</option>
                     @endforeach
                 </select>
             </label>
@@ -60,26 +60,26 @@
                         <tr>
                             <td class="px-4 py-4">
                                 <div class="flex items-center gap-3">
-                                    <img class="h-12 w-12 rounded-lg border border-gray-100 bg-white object-contain p-1" src="{{ asset($product['image']) }}" alt="{{ $product['name'] }}">
+                                    <img class="h-12 w-12 rounded-lg border border-gray-100 bg-white object-contain p-1" src="{{ $product->urlImagen() }}" alt="{{ $product->nombre }}">
                                     <div class="max-w-sm">
-                                        <p class="font-semibold text-gray-900">{{ $product['name'] }}</p>
-                                        <p class="mt-1 text-xs text-gray-500">Modelo: {{ $product['model'] }}</p>
+                                        <p class="font-semibold text-gray-900">{{ $product->nombre }}</p>
+                                        <p class="mt-1 text-xs text-gray-500">Modelo: {{ $product->modelo }}</p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-4 text-gray-700">{{ $product['category'] }}</td>
-                            <td class="px-4 py-4 text-gray-700">{{ $product['brand'] }}</td>
-                            <td class="px-4 py-4 font-semibold text-gray-900">${{ number_format((float) $product['price'], 0, ',', '.') }}</td>
-                            <td class="px-4 py-4"><x-admin.status :active="$product['active']" /></td>
+                            <td class="px-4 py-4 text-gray-700">{{ $product->categoria->nombre }}</td>
+                            <td class="px-4 py-4 text-gray-700">{{ $product->marca->nombre }}</td>
+                            <td class="px-4 py-4 font-semibold text-gray-900">${{ number_format((float) $product->precio, 2, ',', '.') }}</td>
+                            <td class="px-4 py-4"><x-admin.status :active="$product->activo" /></td>
                             <td class="px-4 py-4">
                                 <div class="flex items-center gap-2">
-                                    <a class="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50" href="{{ route('admin.productos.edit', $product['id']) }}" aria-label="Editar producto" title="Editar producto">
+                                    <a class="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50" href="{{ route('admin.productos.edit', $product->id) }}" aria-label="Editar producto" title="Editar producto">
                                         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 0 1 2.97 2.97L8.25 19.036 4.5 19.5l.464-3.75L16.862 4.487Z" />
                                         </svg>
                                     </a>
-                                    <x-admin.action :action="route('admin.productos.estado', $product['id'])" :label="$product['active'] ? 'Inactivar' : 'Activar'" />
-                                    <a class="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50" href="{{ route('admin.comentarios.index', ['producto' => $product['id']]) }}" aria-label="Ver comentarios del producto" title="Ver comentarios del producto">
+                                    <x-admin.action :action="route('admin.productos.estado', $product->id)" :estado="!$product->activo" :label="$product->activo ? 'Inactivar' : 'Activar'" />
+                                    <a class="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50" href="{{ route('admin.comentarios.index', ['producto' => $product->id]) }}" aria-label="Ver comentarios del producto" title="Ver comentarios del producto">
                                         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3.75h6m-9.75 8.25 3.75-3h9a3 3 0 0 0 3-3v-7.5a3 3 0 0 0-3-3h-9a3 3 0 0 0-3 3v7.5c0 1.1.6 2.1 1.5 2.7l-1.25 3.3Z" />
                                         </svg>

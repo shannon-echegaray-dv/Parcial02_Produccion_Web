@@ -3,71 +3,118 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Categoria;
 use App\Support\Catalogo;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CategoriaController extends Controller
 {
     public function index(Request $request, Catalogo $catalogo): View
     {
-        [$parentCategory] = $catalogo->filtrosDeCategoria($request->query('padre'), null);
         $categories = $catalogo->categoriasPrincipales();
-        $isViewingSubcategories = $parentCategory !== '';
-        $rows = $isViewingSubcategories ? $catalogo->subcategorias($parentCategory) : $categories;
-
-        $categoryRows = $rows->map(function (array $category) use ($catalogo): array {
-            $parent = $category['parent'];
-
-            return $category + [
-                'productCount' => $catalogo->productos($parent ?? $category['name'], $parent !== null ? $category['name'] : '')->count(),
-            ];
-        });
+        [$padre] = $catalogo->filtrosDeCategoria($categories, $request->query('padre'));
+        $isViewingSubcategories = $padre !== null;
+        $parentCategory = $padre?->nombre ?? '';
+        $categoryRows = $padre
+            ? $padre->hijas()->with('padre')->withCount('productos')->orderBy('nombre')->get()
+            : Categoria::principales()->withCount(['productos', 'productosDeHijas'])->orderBy('nombre')->get();
 
         return view('admin.categories', compact('categories', 'categoryRows', 'isViewingSubcategories', 'parentCategory'));
     }
 
     public function create(Request $request, Catalogo $catalogo): View
     {
-        [$parentCategory] = $catalogo->filtrosDeCategoria($request->query('categoria_padre'), null);
+        [$padre] = $catalogo->filtrosDeCategoria($catalogo->categoriasPrincipales(), $request->query('categoria_padre'));
 
-        return $this->form($catalogo, null, $parentCategory);
+        return $this->form(null, $padre);
     }
 
-    public function edit(Catalogo $catalogo, string $id): View
+    public function edit(string $id): View
     {
-        $category = $catalogo->buscar('categorias', $id);
+        $categoria = Categoria::with('padre')->findOrFail($id);
 
-        return $this->form($catalogo, $category, $category['parent'] ?? '');
+        return $this->form($categoria, $categoria->padre);
     }
 
-    public function store(): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        return back()->with('success', 'Alta de categoría simulada.');
+        $categoria = $this->guardar($request);
+
+        return to_route('admin.categorias.index', ['padre' => $categoria->padre?->nombre])
+            ->with('success', 'Categoría creada.');
     }
 
-    public function update(Catalogo $catalogo, string $id): RedirectResponse
+    public function update(Request $request, string $id): RedirectResponse
     {
-        $catalogo->buscar('categorias', $id);
+        $categoria = $this->guardar($request, $id);
 
-        return back()->with('success', 'Edición de categoría simulada.');
+        return to_route('admin.categorias.index', ['padre' => $categoria->padre?->nombre])
+            ->with('success', 'Categoría actualizada.');
     }
 
-    public function estado(Catalogo $catalogo, string $id): RedirectResponse
+    public function estado(Request $request, string $id): RedirectResponse
     {
-        $categoria = $catalogo->buscar('categorias', $id);
-        $accion = $categoria['active'] ? 'Inactivación' : 'Activación';
+        $categoria = Categoria::findOrFail($id);
+        $datos = $request->validate(['estado' => ['required', 'boolean']]);
+        $categoria->update(['activo' => $datos['estado']]);
 
-        return back()->with('success', $accion.' de categoría simulada.');
+        return back()->with('success', $categoria->activo ? 'Categoría activada.' : 'Categoría inactivada.');
     }
 
-    private function form(Catalogo $catalogo, ?array $category, string $parentCategory): View
+    private function guardar(Request $request, ?string $id = null): Categoria
+    {
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:120'],
+            'categoria_padre_id' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $padreId = $datos['categoria_padre_id'] ?? null;
+
+        try {
+            return DB::transaction(function () use ($datos, $id, $padreId): Categoria {
+                $categoria = $id === null ? new Categoria : Categoria::lockForUpdate()->findOrFail($id);
+
+                if ($padreId !== null) {
+                    $padre = Categoria::principales()->lockForUpdate()->find($padreId);
+                    if (! $padre || $categoria->is($padre)) {
+                        throw ValidationException::withMessages(['categoria_padre_id' => 'Elegí otra categoría principal como padre.']);
+                    }
+                    if ($categoria->exists && $categoria->hijas()->exists()) {
+                        throw ValidationException::withMessages(['categoria_padre_id' => 'Una categoría con subcategorías debe seguir siendo principal.']);
+                    }
+                }
+
+                $duplicado = Categoria::where('nombre', $datos['nombre'])
+                    ->where('categoria_padre_id', $padreId)
+                    ->when($categoria->exists, fn ($query) => $query->whereKeyNot($categoria->id))
+                    ->exists();
+                if ($duplicado) {
+                    throw ValidationException::withMessages(['nombre' => 'Ya existe una categoría con ese nombre dentro del mismo padre.']);
+                }
+
+                $categoria->fill(['nombre' => $datos['nombre'], 'categoria_padre_id' => $padreId])->save();
+
+                return $categoria;
+            }, 3);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['nombre' => 'Ya existe una categoría con ese nombre dentro del mismo padre.']);
+        }
+    }
+
+    private function form(?Categoria $category, ?Categoria $padre): View
     {
         return view('admin.category-form', [
             'category' => $category,
-            'parentCategory' => $parentCategory,
-            'parentOptions' => $catalogo->categoriasPrincipales()->where('id', '!=', $category['id'] ?? null),
+            'parentCategory' => $padre?->nombre ?? '',
+            'parentCategoryId' => $padre?->id,
+            'hasChildren' => $category?->hijas()->exists() ?? false,
+            'parentOptions' => Categoria::principales()
+                ->when($category, fn ($query) => $query->whereKeyNot($category->id))
+                ->orderBy('nombre')->get(),
         ]);
     }
 }

@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\Catalogo;
+use App\Support\PanelDemo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class PerfilController extends Controller
 {
-    public function index(Catalogo $catalogo): View
+    public function index(PanelDemo $panel): View
     {
-        $sections = config('catalogo.secciones');
-        $profiles = $catalogo->registros('perfiles')->map(fn (array $profile) => $profile + [
+        $sections = config('panel.secciones');
+        $profiles = $panel->registros('perfiles')->map(fn (array $profile) => $profile + [
             'sectionNames' => collect($profile['sections'])->map(fn (string $key) => $sections[$key])->implode(', '),
         ]);
 
@@ -24,9 +24,9 @@ class PerfilController extends Controller
         return $this->form(null);
     }
 
-    public function edit(Catalogo $catalogo, string $id): View
+    public function edit(PanelDemo $panel, string $id): View
     {
-        return $this->form($catalogo->buscar('perfiles', $id));
+        return $this->form($panel->buscar('perfiles', $id));
     }
 
     public function store(): RedirectResponse
@@ -34,16 +34,16 @@ class PerfilController extends Controller
         return back()->with('success', 'Alta de perfil simulada.');
     }
 
-    public function update(Catalogo $catalogo, string $id): RedirectResponse
+    public function update(PanelDemo $panel, string $id): RedirectResponse
     {
-        $catalogo->buscar('perfiles', $id);
+        $panel->buscar('perfiles', $id);
 
         return back()->with('success', 'Edición de perfil simulada.');
     }
 
-    public function estado(Catalogo $catalogo, string $id): RedirectResponse
+    public function estado(PanelDemo $panel, string $id): RedirectResponse
     {
-        $perfil = $catalogo->buscar('perfiles', $id);
+        $perfil = $panel->buscar('perfiles', $id);
         $accion = $perfil['active'] ? 'Inactivación' : 'Activación';
 
         return back()->with('success', $accion.' de perfil simulada.');
@@ -53,7 +53,7 @@ class PerfilController extends Controller
     {
         return view('admin.profile-form', [
             'formProfile' => $formProfile,
-            'profileSections' => config('catalogo.secciones'),
+            'profileSections' => config('panel.secciones'),
         ]);
     }
 }

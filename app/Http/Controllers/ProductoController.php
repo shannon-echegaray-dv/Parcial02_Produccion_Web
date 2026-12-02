@@ -2,24 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Marca;
+use App\Models\Producto;
 use App\Support\Catalogo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductoController extends Controller
 {
     public function index(Request $request, Catalogo $catalogo): View
     {
-        [$selectedCategory, $selectedSubcategory] = $catalogo->filtrosDeCategoria(
-            $request->query('categoria'),
-            $request->query('subcategoria'),
+        $categories = $catalogo->categoriasPrincipales(soloVisibles: true);
+        [$categoria, $subcategoria] = $catalogo->filtrosDeCategoria(
+            $categories, $request->query('categoria'), $request->query('subcategoria'),
         );
+        $selectedCategory = $categoria?->nombre ?? '';
+        $selectedSubcategory = $subcategoria?->nombre ?? '';
 
-        $brands = $catalogo->registros('marcas')->pluck('name');
+        $brands = Marca::where('activo', true)->orderBy('nombre')->get();
         $brand = $request->query('marca');
-        $selectedBrand = $brands->containsStrict($brand) ? $brand : '';
+        $marca = is_string($brand) ? $brands->firstWhere('nombre', $brand) : null;
+        $selectedBrand = $marca?->nombre ?? '';
+
         $sortOptions = [
             'destacados' => 'Destacados',
             'ranking' => 'Ranqueados de mayor a menor',
@@ -29,17 +37,17 @@ class ProductoController extends Controller
         $sort = $request->query('orden');
         $selectedSort = is_string($sort) && isset($sortOptions[$sort]) ? $sort : 'destacados';
 
-        $products = $catalogo->productosConRanking($selectedCategory, $selectedSubcategory)
-            ->when($selectedBrand !== '', fn ($products) => $products->where('brand', $selectedBrand));
+        $products = Producto::visibles()->conRanking()
+            ->with(['categoria.padre', 'marca'])
+            ->enCategoria($categoria, $subcategoria)
+            ->when($marca, fn ($query) => $query->whereBelongsTo($marca, 'marca'));
+        $nombreNormalizado = fn (Producto $producto) => Str::ascii(Str::lower($producto->nombre));
         $filteredProducts = match ($selectedSort) {
-            'ranking' => $products->sortBy([['rating', 'desc'], ['id', 'asc']]),
-            'nombre-asc' => $products->sortBy(fn (array $product) => Str::ascii(Str::lower($product['name']))),
-            'nombre-desc' => $products->sortByDesc(fn (array $product) => Str::ascii(Str::lower($product['name']))),
-            default => $products->sortBy([['featured', 'desc'], ['id', 'asc']]),
+            'ranking' => $products->orderByDesc('ranking')->orderBy('id')->get(),
+            'nombre-asc' => $products->orderBy('id')->get()->sortBy($nombreNormalizado)->values(),
+            'nombre-desc' => $products->orderBy('id')->get()->sortByDesc($nombreNormalizado)->values(),
+            default => $products->orderByDesc('destacado')->orderBy('id')->get(),
         };
-        $categories = $catalogo->categoriasPrincipales()->map(fn (array $category) => $category + [
-            'children' => $catalogo->subcategorias($category['name']),
-        ]);
 
         return view('public.products', compact(
             'brands', 'categories', 'filteredProducts', 'selectedBrand', 'selectedCategory',
@@ -47,17 +55,25 @@ class ProductoController extends Controller
         ));
     }
 
-    public function show(Catalogo $catalogo, string $id): View
+    public function show(string $id): View
     {
-        $product = $catalogo->productosConRanking()->firstWhere('id', $id) ?? abort(404);
-        $comments = $catalogo->comentarios()->where('productId', $id)->where('approved', true);
+        $product = Producto::visibles()->conRanking()->with(['marca', 'categoria.padre'])->findOrFail($id);
+        $comments = $product->comentarios()->aprobados()->latest()->orderByDesc('id')->get();
 
         return view('public.product-detail', compact('product', 'comments'));
     }
 
-    public function comentar(Request $request, Catalogo $catalogo, string $id): RedirectResponse
+    public function imagen(Producto $producto): StreamedResponse
     {
-        $catalogo->buscar('productos', $id);
+        $disk = Storage::disk('public');
+        abort_unless($producto->imagenSubida() && $disk->exists($producto->imagen), 404);
+
+        return $disk->response($producto->imagen, headers: ['X-Content-Type-Options' => 'nosniff']);
+    }
+
+    public function comentar(Request $request, string $id): RedirectResponse
+    {
+        Producto::visibles()->findOrFail($id);
         $request->validate([
             'email' => ['required', 'email', 'max:255'],
             'comentario' => ['required', 'string', 'max:2000'],

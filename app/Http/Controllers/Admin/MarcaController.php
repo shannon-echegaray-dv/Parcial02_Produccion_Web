@@ -3,51 +3,66 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\Catalogo;
+use App\Models\Marca;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MarcaController extends Controller
 {
-    public function index(Catalogo $catalogo): View
+    public function index(): View
     {
-        return view('admin.brands', [
-            'brands' => $catalogo->registros('marcas'),
-        ]);
+        return view('admin.brands', ['brands' => Marca::orderBy('nombre')->get()]);
     }
 
     public function create(): View
     {
-        return $this->form(null);
+        return view('admin.brand-form', ['brand' => null]);
     }
 
-    public function edit(Catalogo $catalogo, string $id): View
+    public function edit(string $id): View
     {
-        return $this->form($catalogo->buscar('marcas', $id));
+        return view('admin.brand-form', ['brand' => Marca::findOrFail($id)]);
     }
 
-    public function store(): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        return back()->with('success', 'Alta de marca simulada.');
+        $this->guardar($request, new Marca);
+
+        return to_route('admin.marcas.index')->with('success', 'Marca creada.');
     }
 
-    public function update(Catalogo $catalogo, string $id): RedirectResponse
+    public function update(Request $request, string $id): RedirectResponse
     {
-        $catalogo->buscar('marcas', $id);
+        $this->guardar($request, Marca::findOrFail($id));
 
-        return back()->with('success', 'Edición de marca simulada.');
+        return to_route('admin.marcas.index')->with('success', 'Marca actualizada.');
     }
 
-    public function estado(Catalogo $catalogo, string $id): RedirectResponse
+    public function estado(Request $request, string $id): RedirectResponse
     {
-        $marca = $catalogo->buscar('marcas', $id);
-        $accion = $marca['active'] ? 'Inactivación' : 'Activación';
+        $marca = Marca::findOrFail($id);
+        $datos = $request->validate(['estado' => ['required', 'boolean']]);
+        $marca->update(['activo' => $datos['estado']]);
 
-        return back()->with('success', $accion.' de marca simulada.');
+        return back()->with('success', $marca->activo ? 'Marca activada.' : 'Marca inactivada.');
     }
 
-    private function form(?array $brand): View
+    private function guardar(Request $request, Marca $marca): void
     {
-        return view('admin.brand-form', compact('brand'));
+        $nombreUnico = Rule::unique(Marca::class, 'nombre');
+        if ($marca->exists) {
+            $nombreUnico->ignore($marca);
+        }
+        $datos = $request->validate(['nombre' => ['required', 'string', 'max:120', $nombreUnico]]);
+
+        try {
+            $marca->fill($datos)->save();
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['nombre' => 'Ya existe una marca con ese nombre.']);
+        }
     }
 }

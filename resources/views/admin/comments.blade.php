@@ -16,7 +16,7 @@
                 <select class="mt-2 block w-full rounded-lg border border-gray-300 bg-white p-2 font-normal text-gray-800" name="producto">
                     <option value="" @selected($selectedProductId === null)>Todos los productos</option>
                     @foreach ($allProducts as $product)
-                        <option value="{{ $product['id'] }}" @selected($selectedProductId === $product['id'])>{{ $product['name'] }}</option>
+                        <option value="{{ $product->id }}" @selected($selectedProductId === $product->id)>{{ $product->nombre }}</option>
                     @endforeach
                 </select>
             </label>
@@ -51,15 +51,15 @@
                     @foreach ($commentRows as $comment)
                         <tr>
                             <td class="max-w-md px-4 py-4">
-                                <p class="font-semibold text-gray-900">{{ $comment['author'] }}</p>
-                                <p class="mt-1 whitespace-normal text-gray-600">{{ $comment['comment'] }}</p>
+                                <p class="font-semibold text-gray-900">{{ $comment->autor ?? 'Cliente' }}</p>
+                                <p class="mt-1 whitespace-normal text-gray-600">{{ $comment->comentario }}</p>
                             </td>
-                            <td class="px-4 py-4 font-semibold text-gray-700">{{ $comment['rating'] }} / 5</td>
-                            <td class="px-4 py-4 whitespace-nowrap text-gray-700">{{ $comment['displayDate'] }}</td>
-                            <td class="max-w-xs px-4 py-4 whitespace-normal text-gray-700">{{ $comment['productName'] }}</td>
-                            <td class="px-4 py-4"><x-admin.status :active="$comment['approved']" active-label="Aprobado" inactive-label="Pendiente" /></td>
+                            <td class="px-4 py-4 font-semibold text-gray-700">{{ $comment->ranking }} / 5</td>
+                            <td class="px-4 py-4 whitespace-nowrap text-gray-700">{{ $comment->created_at->format('d/m/Y') }}</td>
+                            <td class="max-w-xs px-4 py-4 whitespace-normal text-gray-700">{{ $comment->producto->nombre }}</td>
+                            <td class="px-4 py-4"><x-admin.status :active="$comment->aprobado" active-label="Aprobado" inactive-label="Pendiente" /></td>
                             <td class="px-4 py-4">
-                                <x-admin.action :action="route('admin.comentarios.estado', $comment['id'])" :label="$comment['approved'] ? 'Desaprobar' : 'Aprobar'" />
+                                <x-admin.action :action="route('admin.comentarios.estado', $comment->id)" :estado="!$comment->aprobado" :label="$comment->aprobado ? 'Desaprobar' : 'Aprobar'" />
                             </td>
                         </tr>
                     @endforeach

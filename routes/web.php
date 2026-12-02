@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
+Route::get('/media/productos/{producto}', [ProductoController::class, 'imagen'])->whereNumber('producto')->name('productos.imagen');
 Route::get('/productos/{id}', [ProductoController::class, 'show'])->whereNumber('id')->name('productos.show');
 Route::post('/productos/{id}/comentarios', [ProductoController::class, 'comentar'])->whereNumber('id')->name('productos.comentarios.store');
 

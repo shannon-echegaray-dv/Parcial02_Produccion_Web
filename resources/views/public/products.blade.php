@@ -18,19 +18,19 @@
                         @foreach ($categories as $category)
                             <a @class([
                                 'block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-gray-50',
-                                'bg-green-50 text-green-800' => $selectedCategory === $category['name'],
-                            ]) href="{{ route('productos.index', ['categoria' => $category['name'], 'marca' => $selectedBrand, 'orden' => $selectedSort]) }}">
-                                {{ $category['name'] }}
+                                'bg-green-50 text-green-800' => $selectedCategory === $category->nombre,
+                            ]) href="{{ route('productos.index', ['categoria' => $category->nombre, 'marca' => $selectedBrand, 'orden' => $selectedSort]) }}">
+                                {{ $category->nombre }}
                             </a>
-                            @if ($selectedCategory === $category['name'])
+                            @if ($selectedCategory === $category->nombre)
                                 <ul class="ml-3 border-l border-gray-200 pl-2">
-                                    @foreach ($category['children'] as $subcategory)
+                                    @foreach ($category->hijas as $subcategory)
                                         <li>
                                             <a @class([
                                                 'block rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-50',
-                                                'bg-green-50 font-semibold text-green-800' => $selectedSubcategory === $subcategory['name'],
-                                            ]) href="{{ route('productos.index', ['categoria' => $category['name'], 'subcategoria' => $subcategory['name'], 'marca' => $selectedBrand, 'orden' => $selectedSort]) }}">
-                                                {{ $subcategory['name'] }}
+                                                'bg-green-50 font-semibold text-green-800' => $selectedSubcategory === $subcategory->nombre,
+                                            ]) href="{{ route('productos.index', ['categoria' => $category->nombre, 'subcategoria' => $subcategory->nombre, 'marca' => $selectedBrand, 'orden' => $selectedSort]) }}">
+                                                {{ $subcategory->nombre }}
                                             </a>
                                         </li>
                                     @endforeach
@@ -52,7 +52,7 @@
                         <select name="marca" class="mt-2 w-full rounded-lg border border-gray-300 bg-white p-2 font-normal">
                             <option value="">Todas las marcas</option>
                             @foreach ($brands as $brand)
-                                <option value="{{ $brand }}" @selected($selectedBrand === $brand)>{{ $brand }}</option>
+                                <option value="{{ $brand->nombre }}" @selected($selectedBrand === $brand->nombre)>{{ $brand->nombre }}</option>
                             @endforeach
                         </select>
                     </label>

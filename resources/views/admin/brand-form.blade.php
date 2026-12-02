@@ -11,14 +11,14 @@
     </div>
 
     <section class="max-w-2xl rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
-        <form class="space-y-5" method="post" action="{{ $brand ? route('admin.marcas.update', $brand['id']) : route('admin.marcas.store') }}">
+        <form class="space-y-5" method="post" action="{{ $brand ? route('admin.marcas.update', $brand->id) : route('admin.marcas.store') }}">
             @csrf
             @if ($brand)
                 @method('PUT')
             @endif
             <label class="block text-sm font-semibold text-gray-700">
                 Nombre
-                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="text" name="nombre" value="{{ $brand['name'] ?? '' }}" required>
+                <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="text" name="nombre" value="{{ is_array(old('nombre')) ? '' : old('nombre', $brand?->nombre) }}" maxlength="120" required>
             </label>
             <div class="flex flex-wrap items-center gap-3">
                 <button class="rounded-lg bg-green-700 p-2 text-sm font-bold text-white hover:bg-green-800" type="submit">{{ $brand ? 'Guardar cambios' : 'Guardar marca' }}</button>
