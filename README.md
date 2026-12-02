@@ -7,13 +7,13 @@ Catálogo persistente de City Farmac en Laravel 13. Las migraciones crean las ta
 ## Requisitos
 
 - PHP 8.3 o superior con `pdo_mysql`, `fileinfo` y las extensiones de Laravel.
-- MySQL o MariaDB.
+- MySQL de Laragon.
 - Composer 2, Node.js 22.12 o superior y npm.
 
 ## Instalación con Laragon
 
 1. Seleccioná PHP 8.3 o superior en Laragon, abrí una terminal y verificá la versión con `php -v`.
-2. Iniciá MySQL o MariaDB y creá una base de datos vacía. Podés ejecutar este SQL en HeidiSQL u otro cliente.
+2. Iniciá MySQL en Laragon y creá una base de datos vacía. Podés ejecutar este SQL en HeidiSQL u otro cliente.
 
    ```sql
    CREATE DATABASE IF NOT EXISTS city_farmac CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -32,6 +32,7 @@ Catálogo persistente de City Farmac en Laravel 13. Las migraciones crean las ta
 
    ```powershell
    php artisan migrate --seed
+   php artisan usuarios:crear-admin admin@cityfarmac.com
    npm ci
    npm run build
    php artisan serve
@@ -41,13 +42,9 @@ Abrí [el sitio público](http://127.0.0.1:8000) o [el panel](http://127.0.0.1:8
 
 Para editar Blade, CSS o JavaScript durante el desarrollo, ejecutá `composer run dev` después de instalar las dependencias. Si configurás Apache, apuntá la raíz del sitio a `public/`.
 
-### SQLite para una prueba local
-
-Con `pdo_sqlite` habilitado, también podés ejecutar la aplicación con `DB_CONNECTION=sqlite`. Dejá `DB_DATABASE` sin definir y creá el archivo `database/database.sqlite` antes de correr `php artisan migrate --seed`. El archivo de base local queda fuera de Git.
-
 ## Datos de ejemplo
 
-`DatabaseSeeder` ejecuta `CatalogoSeeder`. Carga **20 productos**, **13 marcas**, **6 categorías principales**, **9 subcategorías** y **30 comentarios**. Conserva las imágenes, los nombres y los siete comentarios del Parcial 02. Incluye seis productos destacados, dos inactivos y comentarios aprobados y pendientes. Si el catálogo ya contiene registros, el seeder conserva los datos existentes.
+`DatabaseSeeder` ejecuta `CatalogoSeeder`. Carga **20 productos**, **13 marcas**, **6 categorías principales**, **9 subcategorías** y **30 comentarios**. Conserva las imágenes, los nombres y los siete comentarios del Parcial 02. Incluye seis productos destacados, dos inactivos y comentarios aprobados y pendientes. Los comentarios de ejemplo se reparten entre seis correos ficticios con formato `nombre.apellido@gmail.com`. Si el catálogo ya tiene datos, el seeder no los sobrescribe.
 
 ## Reglas del catálogo
 
@@ -56,7 +53,15 @@ Con `pdo_sqlite` habilitado, también podés ejecutar la aplicación con `DB_CON
 - El inicio elige hasta seis productos al azar entre los destacados y los diez mejor ranqueados que estén visibles.
 - El detalle calcula el promedio usando los comentarios aprobados. Al cambiar su aprobación desde el panel, se actualizan el listado público y el promedio.
 - El panel acepta imágenes JPG, PNG o WebP de hasta 2 MB. Las imágenes nuevas se guardan en `storage/app/public/productos` y se sirven mediante una ruta de Laravel.
-- El acceso, el registro, usuarios, perfiles y los envíos públicos de contacto y comentarios siguen en modo demostración.
+- El envío público del formulario de contacto funciona en modo demostración.
+
+## Usuarios, perfiles y comentarios
+
+El registro público crea cuentas con rol de usuario. Los administradores inician sesión desde `/login` y acceden al panel en `/admin`. El comando `usuarios:crear-admin` pide la contraseña en la terminal y guarda su hash. Desde Usuarios, un administrador puede gestionar cuentas y asignar roles.
+
+Los comentarios son públicos: el formulario del detalle pide email, comentario y valoración de 1 a 5, y guarda el email (en minúsculas), la IP y `aprobado = false`. Quedan en la cola de moderación y se publican al ser aprobados; en el sitio se muestra el email parcialmente oculto. El envío está limitado a 5 por minuto por IP. Si venís de una versión anterior con `usuario_id`, ejecutá `php artisan migrate:fresh --seed`.
+
+Los perfiles definen a qué secciones del panel accede cada uno (checkboxes). Es un ABM de vista con datos de ejemplo en `config/panel.php`: valida y responde con un aviso simulado, sin persistir ni aplicar permisos. El acceso real al panel sigue dependiendo del rol de la cuenta.
 
 ## Sitio público
 
@@ -68,6 +73,7 @@ Con `pdo_sqlite` habilitado, también podés ejecutar la aplicación con `DB_CON
 | Contacto | `/contacto` | `contacto` |
 | Inicio de sesión | `/login` | `login` |
 | Registro | `/registro` | `registro` |
+| Cerrar sesión | `POST /salir` | `logout` |
 | Página 404 | `/productos/999` u otra URL inexistente | `errors/404.blade.php` |
 
 En el catálogo, `categoria`, `subcategoria`, `marca` y `orden` viajan como parámetros de consulta. Los valores de `orden` son `destacados`, `ranking`, `nombre-asc` y `nombre-desc`.
@@ -98,6 +104,6 @@ En categorías, el parámetro `padre` permite ver sus subcategorías. En comenta
 
 ## Pruebas
 
-Con las dependencias instaladas, ejecutá `php artisan test`. Las pruebas usan SQLite en memoria y comprueban el seeder, la persistencia del ABM, el manejo de imágenes, la moderación, los filtros y las reglas de visibilidad.
+Con las dependencias instaladas, ejecutá `php artisan test`. Las pruebas usan SQLite en memoria y comprueban el seeder, la persistencia del ABM, el manejo de imágenes, la moderación, los filtros, las reglas de visibilidad y el acceso por rol.
 
 Las pruebas necesitan `pdo_sqlite` y `gd` en PHP.

@@ -17,18 +17,20 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
 Route::get('/media/productos/{producto}', [ProductoController::class, 'imagen'])->whereNumber('producto')->name('productos.imagen');
 Route::get('/productos/{id}', [ProductoController::class, 'show'])->whereNumber('id')->name('productos.show');
-Route::post('/productos/{id}/comentarios', [ProductoController::class, 'comentar'])->whereNumber('id')->name('productos.comentarios.store');
+Route::post('/productos/{id}/comentarios', [ProductoController::class, 'comentar'])->whereNumber('id')->middleware('throttle:5,1')->name('productos.comentarios.store');
 
 Route::get('/contacto', [ContactoController::class, 'index'])->name('contacto');
 Route::post('/contacto', [ContactoController::class, 'store'])->name('contacto.store');
-Route::get('/login', [AccesoController::class, 'index'])->name('login');
-Route::post('/login', [AccesoController::class, 'ingresar'])->name('login.store');
-Route::get('/registro', [AccesoController::class, 'create'])->name('registro');
-Route::post('/registro', [AccesoController::class, 'store'])->name('registro.store');
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [AccesoController::class, 'index'])->name('login');
+    Route::post('/login', [AccesoController::class, 'ingresar'])->name('login.store');
+    Route::get('/registro', [AccesoController::class, 'create'])->name('registro');
+    Route::post('/registro', [AccesoController::class, 'store'])->name('registro.store');
+});
+Route::post('/salir', [AccesoController::class, 'salir'])->middleware('auth')->name('logout');
 
-Route::prefix('admin')->name('admin.')->group(function (): void {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:administrar'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-
     $resources = [
         'productos' => AdminProductoController::class,
         'categorias' => CategoriaController::class,

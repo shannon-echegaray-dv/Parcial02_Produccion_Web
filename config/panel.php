@@ -1,29 +1,6 @@
 <?php
 
 return [
-    'usuarios' => [
-        [
-            'id' => 1,
-            'name' => 'Administrador',
-            'email' => 'admin@cityfarmac.com',
-            'profile' => 'Administrador',
-            'active' => true,
-        ],
-    ],
-    'perfiles' => [
-        [
-            'id' => 1,
-            'name' => 'Administrador',
-            'sections' => ['home', 'products', 'categories', 'brands', 'comments', 'users', 'profiles'],
-            'active' => true,
-        ],
-        [
-            'id' => 2,
-            'name' => 'Operador',
-            'sections' => ['products', 'categories', 'brands', 'comments'],
-            'active' => true,
-        ],
-    ],
     'secciones' => [
         'home' => 'Inicio',
         'products' => 'Productos',
@@ -32,6 +9,13 @@ return [
         'comments' => 'Comentarios',
         'users' => 'Usuarios',
         'profiles' => 'Perfiles',
+    ],
+    // Datos de ejemplo: los perfiles solo definen a qué secciones del panel se accede (sin persistencia).
+    'perfiles' => [
+        1 => ['nombre' => 'Administrador', 'activo' => true, 'secciones' => ['products', 'categories', 'brands', 'comments', 'users', 'profiles']],
+        2 => ['nombre' => 'Catálogo', 'activo' => true, 'secciones' => ['products', 'categories', 'brands']],
+        3 => ['nombre' => 'Moderador', 'activo' => true, 'secciones' => ['comments']],
+        4 => ['nombre' => 'Invitado', 'activo' => false, 'secciones' => []],
     ],
     'rutas_panel' => [
         'home' => 'admin.dashboard',

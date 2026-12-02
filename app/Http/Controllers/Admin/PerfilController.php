@@ -3,20 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\PanelDemo;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * ABM de perfiles con datos de ejemplo (config/panel.php): no persiste nada
+ * y responde con un aviso simulado, como pide la Entrega 2.
+ */
 class PerfilController extends Controller
 {
-    public function index(PanelDemo $panel): View
+    public function index(): View
     {
-        $sections = config('panel.secciones');
-        $profiles = $panel->registros('perfiles')->map(fn (array $profile) => $profile + [
-            'sectionNames' => collect($profile['sections'])->map(fn (string $key) => $sections[$key])->implode(', '),
+        return view('admin.profiles', [
+            'profiles' => $this->perfiles(),
+            'sections' => $this->secciones(),
         ]);
-
-        return view('admin.profiles', compact('profiles'));
     }
 
     public function create(): View
@@ -24,36 +28,61 @@ class PerfilController extends Controller
         return $this->form(null);
     }
 
-    public function edit(PanelDemo $panel, string $id): View
+    public function edit(string $id): View
     {
-        return $this->form($panel->buscar('perfiles', $id));
+        return $this->form($this->buscar($id));
     }
 
-    public function store(): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        return back()->with('success', 'Alta de perfil simulada.');
+        $this->validar($request);
+
+        return to_route('admin.perfiles.index')->with('success', 'Perfil creado (simulado).');
     }
 
-    public function update(PanelDemo $panel, string $id): RedirectResponse
+    public function update(Request $request, string $id): RedirectResponse
     {
-        $panel->buscar('perfiles', $id);
+        $this->buscar($id);
+        $this->validar($request);
 
-        return back()->with('success', 'Edición de perfil simulada.');
+        return to_route('admin.perfiles.index')->with('success', 'Perfil actualizado (simulado).');
     }
 
-    public function estado(PanelDemo $panel, string $id): RedirectResponse
+    public function estado(Request $request, string $id): RedirectResponse
     {
-        $perfil = $panel->buscar('perfiles', $id);
-        $accion = $perfil['active'] ? 'Inactivación' : 'Activación';
+        $this->buscar($id);
+        $datos = $request->validate(['estado' => ['required', 'boolean']]);
 
-        return back()->with('success', $accion.' de perfil simulada.');
+        return back()->with('success', ($datos['estado'] ? 'Perfil activado' : 'Perfil inactivado').' (simulado).');
     }
 
-    private function form(?array $formProfile): View
+    private function validar(Request $request): array
     {
-        return view('admin.profile-form', [
-            'formProfile' => $formProfile,
-            'profileSections' => config('panel.secciones'),
+        return $request->validate([
+            'nombre' => ['required', 'string', 'max:120'],
+            'secciones' => ['nullable', 'array'],
+            'secciones.*' => ['string', Rule::in($this->secciones()->keys()->all())],
         ]);
+    }
+
+    private function form(?object $profile): View
+    {
+        return view('admin.profile-form', ['profile' => $profile, 'sections' => $this->secciones()]);
+    }
+
+    /** Secciones del panel que se pueden asignar (el inicio es de acceso libre). */
+    private function secciones(): Collection
+    {
+        return collect(config('panel.secciones'))->except('home');
+    }
+
+    private function perfiles(): Collection
+    {
+        return collect(config('panel.perfiles'))->map(fn (array $perfil, int $id) => (object) ($perfil + ['id' => $id]));
+    }
+
+    private function buscar(string $id): object
+    {
+        return $this->perfiles()->get((int) $id) ?? abort(404);
     }
 }
