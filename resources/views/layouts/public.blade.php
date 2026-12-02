@@ -36,6 +36,7 @@
             <a class="hover:text-green-700" href="{{ route('home') }}">Inicio</a>
             <a class="hover:text-green-700" href="{{ route('productos.index') }}">Productos</a>
             <a class="hover:text-green-700" href="{{ route('contacto') }}">Contactanos</a>
+            <a class="hover:text-green-700" href="{{ route('admin.dashboard') }}">Administración</a>
         </nav>
     </div>
     <p class="mt-6 text-center text-xs text-gray-500">&copy; {{ date('Y') }} City Farmac. Todos los derechos reservados.</p>
