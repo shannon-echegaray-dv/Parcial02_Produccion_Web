@@ -2,7 +2,7 @@
 
 Catálogo persistente de City Farmac en Laravel 13. Las migraciones crean las tablas de categorías, marcas, productos y comentarios. El panel permite cargar, editar, activar o inactivar registros y moderar comentarios. El catálogo público lee los datos con Eloquent.
 
-[Repositorio de City Farmac](https://github.com/shannon-echegaray-dv/Parcial01_Produccion_Web) · [Diagrama entidad-relación](docs/der-city-farmac.png)
+[Repositorio de City Farmac](https://github.com/shannon-echegaray-dv/Parcial02_Produccion_Web) · [Diagrama entidad-relación](docs/der-city-farmac.png)
 
 ## Requisitos
 
