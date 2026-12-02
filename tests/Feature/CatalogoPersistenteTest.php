@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Enums\RolUsuario;
 use App\Models\Categoria;
 use App\Models\Comentario;
 use App\Models\Marca;
+use App\Models\Perfil;
 use App\Models\Producto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,7 +24,7 @@ class CatalogoPersistenteTest extends TestCase
         parent::setUp();
 
         $admin = new User(['name' => 'Administración de prueba', 'email' => 'admin-prueba@ejemplo.test', 'password' => 'clave-de-prueba']);
-        $admin->rol = RolUsuario::Admin;
+        $admin->perfil_id = Perfil::administrador()->id;
         $admin->save();
         $this->actingAs($admin);
     }
@@ -251,9 +251,9 @@ class CatalogoPersistenteTest extends TestCase
         $inactivo = User::create(['name' => 'Persona 13', 'email' => 'persona13@filtro.test']);
         $inactivo->forceFill(['activo' => false])->save();
         $admin = User::create(['name' => 'Persona 14', 'email' => 'persona14@filtro.test']);
-        $admin->forceFill(['rol' => RolUsuario::Admin])->save();
+        $admin->forceFill(['perfil_id' => Perfil::administrador()->id])->save();
 
-        $usuarios = ['buscar' => '@FILTRO.TEST', 'rol' => RolUsuario::Usuario->value, 'estado' => 'activos'];
+        $usuarios = ['buscar' => '@FILTRO.TEST', 'perfil' => 'sin', 'estado' => 'activos'];
         $respuesta = $this->get(route('admin.usuarios.index', $usuarios))->assertOk();
         $listado = $respuesta->viewData('users');
         $this->assertCount(10, $listado);

@@ -82,11 +82,13 @@
                                             </svg>
                                         </a>
                                         <x-admin.action :action="route('admin.productos.estado', $product->id)" :estado="!$product->activo" :label="$product->activo ? 'Inactivar producto' : 'Activar producto'" :icon="$product->activo ? 'off' : 'on'" :danger="$product->activo" :confirm="$product->activo ? '¿Inactivar el producto «'.$product->nombre.'»? Dejará de verse en el sitio.' : null" />
+                                        @can('seccion', 'comments')
                                         <a class="icon-button" href="{{ route('admin.comentarios.index', ['producto' => $product->id]) }}" aria-label="Ver comentarios del producto" title="Ver comentarios del producto">
                                             <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3.75h6m-9.75 8.25 3.75-3h9a3 3 0 0 0 3-3v-7.5a3 3 0 0 0-3-3h-9a3 3 0 0 0-3 3v7.5c0 1.1.6 2.1 1.5 2.7l-1.25 3.3Z" />
                                             </svg>
                                         </a>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

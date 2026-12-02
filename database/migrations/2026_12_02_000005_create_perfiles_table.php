@@ -8,20 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('usuarios', function (Blueprint $table): void {
+        Schema::create('perfiles', function (Blueprint $table): void {
             $table->id();
-            $table->string('name', 120);
-            $table->string('email')->unique();
-            $table->string('password')->nullable();
-            $table->enum('rol', ['admin', 'usuario'])->default('usuario');
+            $table->string('nombre', 120)->unique();
+            $table->json('secciones');
             $table->boolean('activo')->default(true);
-            $table->rememberToken();
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('usuarios');
+        Schema::dropIfExists('perfiles');
     }
 };

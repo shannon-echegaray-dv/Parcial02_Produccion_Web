@@ -31,22 +31,28 @@ Route::post('/salir', [AccesoController::class, 'salir'])->middleware('auth')->n
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:administrar'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    $resources = [
-        'productos' => AdminProductoController::class,
-        'categorias' => CategoriaController::class,
-        'marcas' => MarcaController::class,
-        'usuarios' => UsuarioController::class,
-        'perfiles' => PerfilController::class,
+
+    // Cada sección exige que el perfil del usuario la incluya (clave de config/panel.php).
+    $secciones = [
+        'products' => ['productos', AdminProductoController::class],
+        'categories' => ['categorias', CategoriaController::class],
+        'brands' => ['marcas', MarcaController::class],
+        'users' => ['usuarios', UsuarioController::class],
+        'profiles' => ['perfiles', PerfilController::class],
     ];
 
     Route::pattern('id', '[0-9]+');
-    foreach ($resources as $section => $controller) {
-        Route::put($section.'/{id}/estado', [$controller, 'estado'])->name($section.'.estado');
-        Route::resource($section, $controller)
-            ->parameters([$section => 'id'])
-            ->only(['index', 'create', 'store', 'edit', 'update']);
+    foreach ($secciones as $clave => [$ruta, $controller]) {
+        Route::middleware("can:seccion,'{$clave}'")->group(function () use ($ruta, $controller): void {
+            Route::put($ruta.'/{id}/estado', [$controller, 'estado'])->name($ruta.'.estado');
+            Route::resource($ruta, $controller)
+                ->parameters([$ruta => 'id'])
+                ->only(['index', 'create', 'store', 'edit', 'update']);
+        });
     }
 
-    Route::get('/comentarios', [ComentarioController::class, 'index'])->name('comentarios.index');
-    Route::put('/comentarios/{id}/estado', [ComentarioController::class, 'estado'])->name('comentarios.estado');
+    Route::middleware("can:seccion,'comments'")->group(function (): void {
+        Route::get('/comentarios', [ComentarioController::class, 'index'])->name('comentarios.index');
+        Route::put('/comentarios/{id}/estado', [ComentarioController::class, 'estado'])->name('comentarios.estado');
+    });
 });

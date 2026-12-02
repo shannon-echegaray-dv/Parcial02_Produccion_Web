@@ -37,7 +37,15 @@ Catálogo persistente de City Farmac en Laravel 13. Las migraciones crean las ta
    php artisan serve
    ```
 
-El seeder crea un administrador de ejemplo: **`admin@cityfarmac.com`** con contraseña **`admin12345`** (definidos en `database/seeders/AdministradorSeeder.php`). Cambiala antes de publicar el sitio. Para crear otro administrador con una contraseña propia, usá `php artisan usuarios:crear-admin correo@ejemplo.com`.
+El seeder crea tres perfiles de ejemplo (**Administrador**, **Catálogo** y **Moderador**) y una cuenta para cada uno. Todas usan la contraseña **`admin12345`** (definida en `database/seeders/AdministradorSeeder.php`); cambiala antes de publicar el sitio.
+
+| Cuenta | Perfil | Secciones del panel |
+| --- | --- | --- |
+| `admin@cityfarmac.com` | Administrador | todas |
+| `catalogo@cityfarmac.com` | Catálogo | Productos, Categorías y Marcas |
+| `moderador@cityfarmac.com` | Moderador | Comentarios |
+
+Para crear otro administrador con una contraseña propia, usá `php artisan usuarios:crear-admin correo@ejemplo.com`.
 
 Abrí [el sitio público](http://127.0.0.1:8000) o [el panel](http://127.0.0.1:8000/admin). Si la aplicación ocupa otro puerto, usá la dirección que muestra Artisan.
 
@@ -58,11 +66,11 @@ Para editar Blade, CSS o JavaScript durante el desarrollo, ejecutá `composer ru
 
 ## Usuarios, perfiles y comentarios
 
-El registro público crea cuentas con rol de usuario. Los administradores inician sesión desde `/login` y acceden al panel en `/admin`. El comando `usuarios:crear-admin` pide la contraseña en la terminal y guarda su hash. Desde Usuarios, un administrador puede gestionar cuentas y asignar roles.
+El registro público crea cuentas sin perfil: pueden comentar, pero no entran al panel. Quien tiene un perfil activo con al menos una sección inicia sesión desde `/login` y accede a `/admin`. El comando `usuarios:crear-admin` pide la contraseña en la terminal, guarda su hash y asigna el perfil Administrador. Desde Usuarios, un administrador gestiona cuentas y les asigna un perfil.
 
 Los comentarios son públicos: el formulario del detalle pide email, comentario y valoración de 1 a 5, y guarda el email (en minúsculas), la IP y `aprobado = false`. Quedan en la cola de moderación y se publican al ser aprobados; en el sitio se muestra el email parcialmente oculto. El envío está limitado a 5 por minuto por IP. Si venís de una versión anterior con `usuario_id`, ejecutá `php artisan migrate:fresh --seed`.
 
-Los perfiles definen a qué secciones del panel accede cada uno (checkboxes). Es un ABM de vista con datos de ejemplo en `config/panel.php`: valida y responde con un aviso simulado, sin persistir ni aplicar permisos. El acceso real al panel sigue dependiendo del rol de la cuenta.
+Los perfiles son persistentes (tabla `perfiles`, con las secciones permitidas en la columna JSON `secciones`) y se administran desde el panel: alta, modificación y activar/inactivar. Cada usuario tiene un `perfil_id` opcional. El menú, el inicio y las rutas del panel muestran y permiten solo las secciones del perfil; una sección no permitida redirige al inicio del panel con un aviso, y un perfil inactivo quita el acceso a sus usuarios. Para no quedarse sin acceso, nadie puede cambiar su propio perfil, inactivar su cuenta o su perfil, ni quitarle a su perfil la sección Perfiles. Las claves de las secciones están en `config/panel.php`.
 
 ## Sitio público
 
@@ -105,6 +113,6 @@ En categorías, el parámetro `padre` permite ver sus subcategorías. En comenta
 
 ## Pruebas
 
-Con las dependencias instaladas, ejecutá `php artisan test`. Las pruebas usan SQLite en memoria y comprueban el seeder, la persistencia del ABM, el manejo de imágenes, la moderación, los filtros, las reglas de visibilidad y el acceso por rol.
+Con las dependencias instaladas, ejecutá `php artisan test`. Las pruebas usan SQLite en memoria y comprueban el seeder, la persistencia del ABM, el manejo de imágenes, la moderación, los filtros, las reglas de visibilidad y los permisos por perfil.
 
 Las pruebas necesitan `pdo_sqlite` y `gd` en PHP.

@@ -24,11 +24,12 @@
                 <input class="filter-control" type="search" name="buscar" value="{{ $search }}" placeholder="Nombre o correo" maxlength="100" data-filter-search>
             </label>
             <label class="filter-field">
-                Rol
-                <select class="filter-control" name="rol">
-                    <option value="">Todos los roles</option>
-                    @foreach ($roles as $role)
-                        <option value="{{ $role->value }}" @selected($selectedRole === $role)>{{ $role->etiqueta() }}</option>
+                Perfil
+                <select class="filter-control" name="perfil">
+                    <option value="">Todos los perfiles</option>
+                    <option value="sin" @selected($selectedProfile === 'sin')>Sin acceso al panel</option>
+                    @foreach ($profiles as $profile)
+                        <option value="{{ $profile->id }}" @selected($selectedProfile === (string) $profile->id)>{{ $profile->nombre }}</option>
                     @endforeach
                 </select>
             </label>
@@ -55,7 +56,7 @@
                         <tr>
                             <th class="px-4 py-3">Nombre</th>
                             <th class="px-4 py-3">Email</th>
-                            <th class="px-4 py-3">Rol</th>
+                            <th class="px-4 py-3">Perfil</th>
                             <th class="px-4 py-3">Estado</th>
                             <th class="px-4 py-3">Acciones</th>
                         </tr>
@@ -65,7 +66,7 @@
                             <tr @class(['row-inactive' => ! $user->activo])>
                                 <td class="px-4 py-4 font-semibold text-gray-900">{{ $user->name }}</td>
                                 <td class="px-4 py-4 text-gray-700">{{ $user->email }}</td>
-                                <td class="px-4 py-4 text-gray-700">{{ $user->rol->etiqueta() }}</td>
+                                <td class="px-4 py-4 text-gray-700">{{ $user->perfil?->nombre ?? 'Sin acceso al panel' }}</td>
                                 <td class="px-4 py-4"><x-admin.status :active="$user->activo" /></td>
                                 <td class="px-4 py-4">
                                     <div class="flex items-center gap-2">

@@ -24,11 +24,13 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
         $exceptions->render(function (AccessDeniedHttpException $exception, Request $request): ?RedirectResponse {
-            if ($request->isMethod('GET') && $request->routeIs('admin.*') && ! $request->expectsJson()
-                && $request->user()?->puedeAdministrar() === false) {
-                return to_route('home')->with('error', 'Tu cuenta no tiene acceso al panel de administración.');
+            if (! $request->isMethod('GET') || ! $request->routeIs('admin.*') || $request->expectsJson() || ! $request->user()) {
+                return null;
             }
 
-            return null;
+            // Sin acceso al panel: al sitio; con acceso pero sin esa sección: al inicio del panel.
+            return $request->user()->puedeAdministrar()
+                ? to_route('admin.dashboard')->with('error', 'Tu perfil no tiene acceso a esa sección.')
+                : to_route('home')->with('error', 'Tu cuenta no tiene acceso al panel de administración.');
         });
     })->create();

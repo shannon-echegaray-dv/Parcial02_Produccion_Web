@@ -20,14 +20,15 @@
     <section class="rounded-xl border border-gray-200 bg-white">
         <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-4 sm:px-6">
             <h2 class="font-sans text-lg font-bold text-gray-900">Listado de perfiles</h2>
-            <p class="text-sm text-gray-500">{{ $profiles->count() }} {{ $profiles->count() === 1 ? 'perfil' : 'perfiles' }}</p>
+            <p class="text-sm text-gray-500">{{ $profiles->total() }} {{ $profiles->total() === 1 ? 'perfil' : 'perfiles' }}</p>
         </div>
         <div class="table-scroll">
-            <table class="w-full min-w-[40rem] text-left text-sm">
+            <table class="w-full min-w-[44rem] text-left text-sm">
                 <thead class="bg-gray-50 text-xs font-bold uppercase text-gray-500">
                     <tr>
                         <th class="px-4 py-3">Perfil</th>
                         <th class="px-4 py-3">Secciones</th>
+                        <th class="px-4 py-3">Usuarios</th>
                         <th class="px-4 py-3">Estado</th>
                         <th class="px-4 py-3">Acciones</th>
                     </tr>
@@ -37,8 +38,9 @@
                         <tr @class(['row-inactive' => ! $profile->activo])>
                             <td class="px-4 py-4 font-semibold text-gray-900">{{ $profile->nombre }}</td>
                             <td class="px-4 py-4 whitespace-normal text-gray-700">
-                                {{ collect($profile->secciones)->map(fn ($clave) => $sections[$clave] ?? $clave)->implode(', ') ?: 'Sin acceso' }}
+                                {{ collect($profile->secciones)->map(fn ($clave) => $sections[$clave] ?? $clave)->implode(', ') ?: 'Sin acceso al panel' }}
                             </td>
+                            <td class="px-4 py-4 text-gray-700">{{ $profile->usuarios_count }}</td>
                             <td class="px-4 py-4"><x-admin.status :active="$profile->activo" /></td>
                             <td class="px-4 py-4">
                                 <div class="flex items-center gap-2">
@@ -47,16 +49,17 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 0 1 2.97 2.97L8.25 19.036 4.5 19.5l.464-3.75L16.862 4.487Z" />
                                         </svg>
                                     </a>
-                                    <x-admin.action :action="route('admin.perfiles.estado', $profile->id)" :estado="!$profile->activo" :label="$profile->activo ? 'Inactivar perfil' : 'Activar perfil'" :icon="$profile->activo ? 'off' : 'on'" :danger="$profile->activo" :confirm="$profile->activo ? '¿Inactivar el perfil «'.$profile->nombre.'»?' : null" />
+                                    <x-admin.action :action="route('admin.perfiles.estado', $profile->id)" :estado="!$profile->activo" :label="$profile->activo ? 'Inactivar perfil' : 'Activar perfil'" :icon="$profile->activo ? 'off' : 'on'" :danger="$profile->activo" :confirm="$profile->activo ? '¿Inactivar el perfil «'.$profile->nombre.'»? Los usuarios con este perfil ('.$profile->usuarios_count.') perderán el acceso al panel.' : null" />
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td class="px-4 py-10 text-center text-gray-600" colspan="4">No hay perfiles para mostrar.</td></tr>
+                        <tr><td class="px-4 py-10 text-center text-gray-600" colspan="5">No hay perfiles para mostrar.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+        {{ $profiles->onEachSide(1)->links('components.admin.pagination') }}
     </section>
 </section>
 @endsection

@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\RolUsuario;
+use App\Models\Perfil;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -36,7 +36,7 @@ class CrearAdministrador extends Command
 
         $datos = $validator->validated();
         $usuario = new User(['name' => $datos['nombre'], 'email' => $datos['email'], 'password' => $datos['password']]);
-        $usuario->rol = RolUsuario::Admin;
+        $usuario->perfil_id = Perfil::administrador()->id;
 
         try {
             $usuario->save();

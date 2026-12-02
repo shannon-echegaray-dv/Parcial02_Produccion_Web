@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\RolUsuario;
 use App\Http\Controllers\Controller;
+use App\Models\Perfil;
 use App\Models\User;
 use App\Support\Busqueda;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -21,22 +21,22 @@ class UsuarioController extends Controller
     {
         $search = Busqueda::texto($request->query('buscar'));
         $pattern = Busqueda::patron($search);
-        $role = $request->query('rol');
-        $selectedRole = is_string($role) ? RolUsuario::tryFrom($role) : null;
+        $profiles = Perfil::orderBy('nombre')->get(['id', 'nombre']);
+        $profile = $request->query('perfil');
+        $selectedProfile = $profile === 'sin' ? 'sin' : (is_string($profile) ? (string) $profiles->find($profile)?->id : '');
         $status = $request->query('estado');
         $selectedStatus = in_array($status, ['activos', 'inactivos'], true) ? $status : '';
 
-        $users = User::query()
+        $users = User::with('perfil')
             ->when($search !== '', fn ($query) => $query->where(fn ($fields) => $fields
                 ->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '!'", [$pattern])
                 ->orWhereRaw("LOWER(email) LIKE LOWER(?) ESCAPE '!'", [$pattern])))
-            ->when($selectedRole, fn ($query) => $query->where('rol', $selectedRole->value))
+            ->when($selectedProfile === 'sin', fn ($query) => $query->whereNull('perfil_id'))
+            ->when($selectedProfile !== '' && $selectedProfile !== 'sin', fn ($query) => $query->where('perfil_id', $selectedProfile))
             ->when($selectedStatus !== '', fn ($query) => $query->where('activo', $selectedStatus === 'activos'))
             ->orderBy('name')->orderBy('id')->paginate(10)->withQueryString();
 
-        return view('admin.users', compact('users', 'search', 'selectedRole', 'selectedStatus') + [
-            'roles' => RolUsuario::cases(),
-        ]);
+        return view('admin.users', compact('users', 'search', 'profiles', 'selectedProfile', 'selectedStatus'));
     }
 
     public function create(): View
@@ -84,10 +84,10 @@ class UsuarioController extends Controller
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', $correoUnico],
-            'rol' => ['required', Rule::enum(RolUsuario::class)],
+            'perfil_id' => ['nullable', 'integer', Rule::exists(Perfil::class, 'id')->where(fn ($perfiles) => $perfiles->where('activo', true)->orWhere('id', $usuario->perfil_id))],
             'password' => [$usuario->exists ? 'nullable' : 'required', 'string', 'max:72', 'confirmed', Password::min(8)],
         ]);
-        $cambios = ['name' => $datos['nombre'], 'email' => $datos['email'], 'rol' => RolUsuario::from($datos['rol'])];
+        $cambios = ['name' => $datos['nombre'], 'email' => $datos['email'], 'perfil_id' => $datos['perfil_id'] ?? null];
         if (isset($datos['password'])) {
             $cambios['password'] = $datos['password'];
         }
@@ -108,8 +108,8 @@ class UsuarioController extends Controller
             abort_unless($actual?->puedeAdministrar(), 403);
 
             $cuenta = $usuario->exists ? ($cuentas->get($usuario->id) ?? abort(404)) : $usuario;
-            if ($cuenta->is($actual) && ($cambios['rol'] ?? RolUsuario::Admin) !== RolUsuario::Admin) {
-                throw ValidationException::withMessages(['rol' => 'Tu cuenta debe conservar el rol de administrador.']);
+            if ($cuenta->is($actual) && array_key_exists('perfil_id', $cambios) && (int) $cambios['perfil_id'] !== (int) $cuenta->perfil_id) {
+                throw ValidationException::withMessages(['perfil_id' => 'No podés cambiar tu propio perfil.']);
             }
             if ($cuenta->is($actual) && ($cambios['activo'] ?? true) === false) {
                 throw ValidationException::withMessages(['estado' => 'Tu cuenta de administrador debe seguir activa.']);
@@ -120,6 +120,9 @@ class UsuarioController extends Controller
 
     private function form(?User $formUser): View
     {
-        return view('admin.user-form', ['formUser' => $formUser, 'roles' => RolUsuario::cases()]);
+        return view('admin.user-form', [
+            'formUser' => $formUser,
+            'profiles' => Perfil::where('activo', true)->orWhere('id', $formUser?->perfil_id)->orderBy('nombre')->pluck('nombre', 'id'),
+        ]);
     }
 }

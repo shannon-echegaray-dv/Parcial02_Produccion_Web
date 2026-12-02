@@ -20,7 +20,7 @@
             <x-form.input label="Email" name="email" type="email" :value="$formUser?->email" maxlength="255" required />
             <x-form.input label="Contraseña" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" :required="! $formUser" />
             <x-form.input label="Confirmación de contraseña" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" :required="! $formUser" />
-            <x-form.select label="Rol" name="rol" :options="collect($roles)->mapWithKeys(fn ($rol) => [$rol->value => $rol->etiqueta()])" :value="$formUser?->rol->value ?? 'usuario'" required />
+            <x-form.select label="Perfil" name="perfil_id" :options="$profiles->prepend('Sin acceso al panel', '')" :value="$formUser?->perfil_id" hint="El perfil define a qué secciones del panel puede entrar." />
             <div class="flex flex-wrap items-center gap-3">
                 <button class="ui-button ui-button--primary" type="submit">{{ $formUser ? 'Guardar cambios' : 'Guardar usuario' }}</button>
                 <a class="ui-text-link" href="{{ route('admin.usuarios.index') }}">Cancelar</a>

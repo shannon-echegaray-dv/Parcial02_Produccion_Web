@@ -19,6 +19,7 @@
         <nav aria-label="Administración">
             <p class="admin-sidebar__label">Administración</p>
             @foreach (config('panel.rutas_panel') as $sectionKey => $sectionRoute)
+                @continue($sectionKey !== 'home' && ! auth()->user()->can('seccion', $sectionKey))
                 <a href="{{ route($sectionRoute) }}" @if (request()->routeIs(str_replace('.index', '.*', $sectionRoute))) aria-current="page" @endif>
                     <x-admin.icon :name="$sectionKey" class="h-[1.1rem] w-[1.1rem] shrink-0" />
                     <span>{{ config('panel.secciones.'.$sectionKey) }}</span>

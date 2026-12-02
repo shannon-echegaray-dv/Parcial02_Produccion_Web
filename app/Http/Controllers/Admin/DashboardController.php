@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Categoria;
 use App\Models\Comentario;
 use App\Models\Marca;
+use App\Models\Perfil;
 use App\Models\Producto;
 use App\Models\User;
 use Illuminate\View\View;
@@ -25,7 +26,7 @@ class DashboardController extends Controller
                 'brands' => $cuenta(Marca::where('activo', true)->count(), 'marca activa', 'marcas activas'),
                 'comments' => $cuenta($pendientes, 'pendiente', 'pendientes'),
                 'users' => $cuenta(User::where('activo', true)->count(), 'usuario activo', 'usuarios activos'),
-                'profiles' => $cuenta(count(config('panel.perfiles')), 'perfil', 'perfiles'),
+                'profiles' => $cuenta(Perfil::where('activo', true)->count(), 'perfil activo', 'perfiles activos'),
             ],
         ]);
     }

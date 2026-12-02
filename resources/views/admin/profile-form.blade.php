@@ -7,7 +7,7 @@
     <div class="mb-6">
         <a class="ui-text-link" href="{{ route('admin.perfiles.index') }}">Volver al listado de perfiles</a>
         <h1 class="mt-3 font-sans text-3xl font-bold text-gray-900">{{ $profile ? 'Modificar perfil' : 'Nuevo perfil' }}</h1>
-        <p class="mt-3 text-gray-600">Indicá el nombre y las secciones del panel a las que tiene acceso.</p>
+        <p class="mt-3 text-gray-600">Indicá el nombre y las secciones del panel a las que tiene acceso. Los usuarios con este perfil solo verán esas secciones.</p>
     </div>
 
     <section class="max-w-2xl rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
@@ -28,6 +28,8 @@
                         </label>
                     @endforeach
                 </div>
+                @error('secciones')<p class="form-error">{{ $message }}</p>@enderror
+                @error('secciones.*')<p class="form-error">{{ $message }}</p>@enderror
             </fieldset>
             <div class="flex flex-wrap items-center gap-3">
                 <button class="ui-button ui-button--primary" type="submit">{{ $profile ? 'Guardar cambios' : 'Guardar perfil' }}</button>
