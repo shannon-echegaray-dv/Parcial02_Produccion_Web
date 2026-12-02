@@ -1,5 +1,19 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
 @import "./interface.css";
+
+/* Tokens de diseño: el verde de marca reemplaza la escala `green` de Tailwind. */
+@theme {
+    --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+    --font-display: Georgia, "Times New Roman", serif;
+    --color-green-50: #eef6f0;
+    --color-green-100: #e5f2e9;
+    --color-green-200: #cfe5d6;
+    --color-green-600: #16825a;
+    --color-green-700: #146447;
+    --color-green-800: #104b37;
+    --color-green-900: #0c3a2b;
+}
 
 @source "../views";
 @source "../js";

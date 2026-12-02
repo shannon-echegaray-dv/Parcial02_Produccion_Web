@@ -9,7 +9,7 @@
             <h1 class="font-sans text-3xl font-bold text-gray-900">Perfiles</h1>
             <p class="mt-3 text-gray-600">Definí a qué secciones del panel accede cada perfil.</p>
         </div>
-        <a class="inline-flex items-center gap-2 rounded-lg bg-green-700 p-2 text-sm font-bold text-white hover:bg-green-800" href="{{ route('admin.perfiles.create') }}">
+        <a class="ui-button ui-button--primary" href="{{ route('admin.perfiles.create') }}">
             <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
             </svg>

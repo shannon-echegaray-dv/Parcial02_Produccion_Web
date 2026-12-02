@@ -12,7 +12,7 @@
         flex-direction: column;
         background: var(--paper);
         color: var(--ink);
-        font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+        font-family: var(--font-sans);
     }
 
     .site-width {
@@ -144,6 +144,42 @@
     .ui-button--outline { border-color: #c9ded1; background: white; color: var(--green-dark); }
     .ui-button--outline:hover { background: var(--mint); }
 
+    .ui-button--full { width: 100%; }
+
+    .form-field {
+        display: block;
+        color: #2d443a;
+        font-size: .875rem;
+        font-weight: 650;
+    }
+
+    .form-control {
+        display: block;
+        width: 100%;
+        min-height: 2.6rem;
+        margin-top: .4rem;
+        padding: .5rem .7rem;
+        border: 1px solid #c3d4c9;
+        border-radius: .6rem;
+        background: white;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 400;
+    }
+
+    .form-control:hover { border-color: #9fbbab; }
+    .form-control:focus-visible { border-color: var(--green); outline: 2px solid #16825a; outline-offset: 1px; }
+    .form-error { margin-top: .3rem; color: #991b1b; font-size: .8rem; font-weight: 600; }
+
+    .page-title {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -.05em;
+        text-wrap: balance;
+    }
+
     .ui-text-link {
         color: var(--green-dark);
         font-size: .875rem;
@@ -189,7 +225,7 @@
     .store-hero__content { align-self: center; padding: clamp(1.45rem, 5vw, 4.6rem); }
 
     .store-hero h1, .catalog-title h1 {
-        font-family: Georgia, "Times New Roman", serif;
+        font-family: var(--font-display);
         font-size: clamp(2.4rem, 5.5vw, 5rem);
         font-weight: 600;
         line-height: 1.02;

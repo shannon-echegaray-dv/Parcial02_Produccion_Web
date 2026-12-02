@@ -9,7 +9,7 @@
             <h1 class="font-sans text-3xl font-bold text-gray-900">Productos</h1>
             <p class="mt-3 text-gray-600">Consultá el catálogo y los datos de cada producto.</p>
         </div>
-        <a class="inline-flex items-center gap-2 rounded-lg bg-green-700 p-2 text-sm font-bold text-white hover:bg-green-800" href="{{ route('admin.productos.create') }}">
+        <a class="ui-button ui-button--primary" href="{{ route('admin.productos.create') }}">
             <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
             </svg>
@@ -72,7 +72,7 @@
                                 </td>
                                 <td class="px-4 py-4 text-gray-700">{{ $product->categoria->nombre }}</td>
                                 <td class="px-4 py-4 text-gray-700">{{ $product->marca->nombre }}</td>
-                                <td class="px-4 py-4 font-semibold text-gray-900">${{ number_format((float) $product->precio, 2, ',', '.') }}</td>
+                                <td class="px-4 py-4 whitespace-nowrap font-semibold text-gray-900">${{ number_format((float) $product->precio, 2, ',', '.') }}</td>
                                 <td class="px-4 py-4"><x-admin.status :active="$product->activo" /></td>
                                 <td class="px-4 py-4">
                                     <div class="flex items-center gap-2">

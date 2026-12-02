@@ -4,13 +4,13 @@
 
 @section('content')
 <section class="py-10 sm:py-14">
-    <div class="mx-auto grid w-full max-w-6xl gap-8 px-6 lg:grid-cols-2 lg:gap-12">
+    <div class="site-width grid gap-8 lg:grid-cols-2 lg:gap-12">
         <div class="detail-photo flex items-center justify-center rounded-3xl border p-6 sm:p-10">
             <img class="h-80 w-full object-contain" src="{{ $product->urlImagen() }}" alt="{{ $product->nombre }}">
         </div>
         <div class="flex flex-col items-start">
             <p class="mb-2 text-sm font-bold uppercase text-green-700">{{ $product->marca->nombre }}</p>
-            <h1 class="font-sans text-3xl font-bold leading-tight text-gray-900 sm:text-4xl">{{ $product->nombre }}</h1>
+            <h1 class="page-title">{{ $product->nombre }}</h1>
             <div class="mt-4 flex items-center gap-3">
                 <x-rating :value="$product->ranking" />
                 <span class="text-sm text-gray-600">{{ $comments->count() }} {{ $comments->count() === 1 ? 'comentario' : 'comentarios' }}</span>
@@ -33,9 +33,9 @@
 </section>
 
 <section class="bg-gray-50 py-12 sm:py-16">
-    <div class="mx-auto grid w-full max-w-6xl gap-10 px-6 lg:grid-cols-2">
+    <div class="site-width grid gap-10 lg:grid-cols-2">
         <div>
-            <h2 class="font-sans text-2xl font-bold text-gray-900">Comentarios</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Comentarios</h2>
             @if ($comments->isEmpty())
                 <p class="mt-6 rounded-xl border border-gray-200 bg-white p-5 text-sm text-gray-600">Todavía no hay comentarios aprobados para este producto.</p>
             @else
@@ -55,20 +55,20 @@
         </div>
 
         <div>
-            <h2 class="font-sans text-2xl font-bold text-gray-900">Dejá tu comentario</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Dejá tu comentario</h2>
             <form class="mt-6 space-y-4 rounded-xl border border-gray-200 bg-white p-5 sm:p-6" action="{{ route('productos.comentarios.store', $product->id) }}" method="post">
                 @csrf
-                <label class="block text-sm font-semibold text-gray-700">
+                <label class="form-field">
                     Email
-                    <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="email" name="email" value="{{ is_string(old('email')) ? old('email') : '' }}" maxlength="255" autocomplete="email" required>
+                    <input class="form-control" type="email" name="email" value="{{ is_string(old('email')) ? old('email') : '' }}" maxlength="255" autocomplete="email" required>
                 </label>
-                <label class="block text-sm font-semibold text-gray-700">
+                <label class="form-field">
                     Comentario
-                    <textarea class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" name="comentario" rows="4" maxlength="2000" required>{{ is_string(old('comentario')) ? old('comentario') : '' }}</textarea>
+                    <textarea class="form-control" name="comentario" rows="4" maxlength="2000" required>{{ is_string(old('comentario')) ? old('comentario') : '' }}</textarea>
                 </label>
-                <label class="block text-sm font-semibold text-gray-700">
+                <label class="form-field">
                     Calificación
-                    <select class="mt-2 block w-full rounded-lg border border-gray-300 bg-white p-2 font-normal text-gray-800" name="calificacion" required>
+                    <select class="form-control" name="calificacion" required>
                         <option value="" @selected(!old('calificacion')) disabled>Seleccioná una calificación</option>
                         <option value="1" @selected(old('calificacion') == 1)>1 - Muy mala</option>
                         <option value="2" @selected(old('calificacion') == 2)>2 - Mala</option>
@@ -77,7 +77,7 @@
                         <option value="5" @selected(old('calificacion') == 5)>5 - Excelente</option>
                     </select>
                 </label>
-                <button class="rounded-lg bg-green-700 p-2 text-sm font-bold text-white hover:bg-green-800" type="submit">Enviar comentario</button>
+                <button class="ui-button ui-button--primary" type="submit">Enviar comentario</button>
             </form>
         </div>
     </div>
