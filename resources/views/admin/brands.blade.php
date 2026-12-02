@@ -40,7 +40,7 @@
                 <h2 class="font-sans text-lg font-bold text-gray-900" tabindex="-1" data-filter-heading>Listado de marcas</h2>
                 <p class="text-sm text-gray-500">{{ $summary }}</p>
             </div>
-            <div class="overflow-x-auto">
+            <div class="table-scroll">
                 <table class="w-full min-w-[32rem] text-left text-sm">
                     <thead class="bg-gray-50 text-xs font-bold uppercase text-gray-500">
                         <tr>
@@ -51,17 +51,17 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach ($brands as $brand)
-                            <tr>
+                            <tr @class(['row-inactive' => ! $brand->activo])>
                                 <td class="px-4 py-4 font-semibold text-gray-900">{{ $brand->nombre }}</td>
                                 <td class="px-4 py-4"><x-admin.status :active="$brand->activo" active-label="Activa" inactive-label="Inactiva" /></td>
                                 <td class="px-4 py-4">
                                     <div class="flex items-center gap-2">
-                                        <a class="inline-flex items-center rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-50" href="{{ route('admin.marcas.edit', $brand->id) }}" aria-label="Modificar marca" title="Modificar marca">
+                                        <a class="icon-button" href="{{ route('admin.marcas.edit', $brand->id) }}" aria-label="Modificar marca" title="Modificar marca">
                                             <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 0 1 2.97 2.97L8.25 19.036 4.5 19.5l.464-3.75L16.862 4.487Z" />
                                             </svg>
                                         </a>
-                                        <x-admin.action :action="route('admin.marcas.estado', $brand->id)" :estado="!$brand->activo" :label="$brand->activo ? 'Inactivar' : 'Activar'" />
+                                        <x-admin.action :action="route('admin.marcas.estado', $brand->id)" :estado="!$brand->activo" :label="$brand->activo ? 'Inactivar marca' : 'Activar marca'" :icon="$brand->activo ? 'off' : 'on'" :danger="$brand->activo" :confirm="$brand->activo ? '¿Inactivar la marca «'.$brand->nombre.'»? Sus productos dejarán de verse en el sitio.' : null" />
                                     </div>
                                 </td>
                             </tr>

@@ -49,7 +49,7 @@
                 <h2 class="font-sans text-lg font-bold text-gray-900" tabindex="-1" data-filter-heading>Listado de usuarios</h2>
                 <p class="text-sm text-gray-500">{{ $summary }}</p>
             </div>
-            <div class="overflow-x-auto">
+            <div class="table-scroll">
                 <table class="w-full min-w-[48rem] text-left text-sm">
                     <thead class="bg-gray-50 text-xs font-bold uppercase text-gray-500">
                         <tr>
@@ -62,20 +62,20 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach ($users as $user)
-                            <tr>
+                            <tr @class(['row-inactive' => ! $user->activo])>
                                 <td class="px-4 py-4 font-semibold text-gray-900">{{ $user->name }}</td>
                                 <td class="px-4 py-4 text-gray-700">{{ $user->email }}</td>
                                 <td class="px-4 py-4 text-gray-700">{{ $user->rol->etiqueta() }}</td>
                                 <td class="px-4 py-4"><x-admin.status :active="$user->activo" /></td>
                                 <td class="px-4 py-4">
                                     <div class="flex items-center gap-2">
-                                        <a class="inline-flex items-center rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-50" href="{{ route('admin.usuarios.edit', $user->id) }}" aria-label="Modificar usuario" title="Modificar usuario">
+                                        <a class="icon-button" href="{{ route('admin.usuarios.edit', $user->id) }}" aria-label="Modificar usuario" title="Modificar usuario">
                                             <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 0 1 2.97 2.97L8.25 19.036 4.5 19.5l.464-3.75L16.862 4.487Z" />
                                             </svg>
                                         </a>
                                         @unless ($user->is(auth()->user()))
-                                            <x-admin.action :action="route('admin.usuarios.estado', $user->id)" :estado="!$user->activo" :label="$user->activo ? 'Inactivar' : 'Activar'" />
+                                            <x-admin.action :action="route('admin.usuarios.estado', $user->id)" :estado="!$user->activo" :label="$user->activo ? 'Inactivar usuario' : 'Activar usuario'" :icon="$user->activo ? 'off' : 'on'" :danger="$user->activo" :confirm="$user->activo ? '¿Inactivar a «'.$user->name.'»? No podrá iniciar sesión.' : null" />
                                         @endunless
                                     </div>
                                 </td>

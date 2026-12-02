@@ -18,7 +18,11 @@
         @foreach (config('panel.rutas_panel') as $sectionKey => $sectionRoute)
             @if ($sectionRoute !== 'admin.dashboard')
                 <a href="{{ route($sectionRoute) }}">
-                    {{ config('panel.secciones.'.$sectionKey) }}
+                    <x-admin.icon :name="$sectionKey" class="admin-home__icon" />
+                    <span class="admin-home__text">
+                        {{ config('panel.secciones.'.$sectionKey) }}
+                        <small>{{ $resumen[$sectionKey] }}</small>
+                    </span>
                     <span aria-hidden="true">→</span>
                 </a>
             @endif

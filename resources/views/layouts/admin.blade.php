@@ -20,7 +20,11 @@
             <p class="admin-sidebar__label">Administración</p>
             @foreach (config('panel.rutas_panel') as $sectionKey => $sectionRoute)
                 <a href="{{ route($sectionRoute) }}" @if (request()->routeIs(str_replace('.index', '.*', $sectionRoute))) aria-current="page" @endif>
-                    {{ config('panel.secciones.'.$sectionKey) }}
+                    <x-admin.icon :name="$sectionKey" class="h-[1.1rem] w-[1.1rem] shrink-0" />
+                    <span>{{ config('panel.secciones.'.$sectionKey) }}</span>
+                    @if ($sectionKey === 'comments' && $pendientes > 0)
+                        <span class="nav-badge" aria-label="{{ $pendientes }} pendientes">{{ $pendientes }}</span>
+                    @endif
                 </a>
             @endforeach
         </nav>
@@ -35,5 +39,15 @@
         <a class="ui-text-link" href="{{ route('home') }}">Ver sitio</a>
     </div>
 </footer>
+<dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+        <h2 id="confirm-title">Confirmar acción</h2>
+        <p data-confirm-message></p>
+        <div class="confirm-dialog__actions">
+            <button class="ui-button ui-button--outline" value="cancel">Cancelar</button>
+            <button class="ui-button ui-button--primary" value="ok">Confirmar</button>
+        </div>
+    </form>
+</dialog>
 </body>
 @endsection

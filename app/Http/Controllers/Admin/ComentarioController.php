@@ -34,6 +34,6 @@ class ComentarioController extends Controller
         $datos = $request->validate(['estado' => ['required', 'boolean']]);
         $comentario->update(['aprobado' => $datos['estado']]);
 
-        return back()->with('success', $comentario->aprobado ? 'Comentario aprobado.' : 'Comentario desaprobado.');
+        return back()->with('success', $comentario->aprobado ? 'Comentario aprobado.' : 'Comentario devuelto a pendiente.');
     }
 }

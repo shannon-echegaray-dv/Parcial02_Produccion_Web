@@ -189,7 +189,7 @@ class CatalogoPersistenteTest extends TestCase
         $this->get($detalle)->assertOk()->assertSee($pendiente->comentario)->assertSee('4,0 de 5');
         $this->get($panel)->assertOk()->assertDontSee($pendiente->comentario);
 
-        $this->put(route('admin.comentarios.estado', $pendiente), ['estado' => 0])->assertRedirect();
+        $this->put(route('admin.comentarios.estado', $pendiente), ['estado' => 0])->assertRedirect()->assertSessionHas('success', 'Comentario devuelto a pendiente.');
         $this->assertFalse($pendiente->refresh()->aprobado);
         $this->get($detalle)->assertOk()->assertDontSee($pendiente->comentario)->assertSee('4,5 de 5');
     }

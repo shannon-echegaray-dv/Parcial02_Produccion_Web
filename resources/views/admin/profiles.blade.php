@@ -22,7 +22,7 @@
             <h2 class="font-sans text-lg font-bold text-gray-900">Listado de perfiles</h2>
             <p class="text-sm text-gray-500">{{ $profiles->count() }} {{ $profiles->count() === 1 ? 'perfil' : 'perfiles' }}</p>
         </div>
-        <div class="overflow-x-auto">
+        <div class="table-scroll">
             <table class="w-full min-w-[40rem] text-left text-sm">
                 <thead class="bg-gray-50 text-xs font-bold uppercase text-gray-500">
                     <tr>
@@ -34,7 +34,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($profiles as $profile)
-                        <tr>
+                        <tr @class(['row-inactive' => ! $profile->activo])>
                             <td class="px-4 py-4 font-semibold text-gray-900">{{ $profile->nombre }}</td>
                             <td class="px-4 py-4 whitespace-normal text-gray-700">
                                 {{ collect($profile->secciones)->map(fn ($clave) => $sections[$clave] ?? $clave)->implode(', ') ?: 'Sin acceso' }}
@@ -42,12 +42,12 @@
                             <td class="px-4 py-4"><x-admin.status :active="$profile->activo" /></td>
                             <td class="px-4 py-4">
                                 <div class="flex items-center gap-2">
-                                    <a class="inline-flex items-center rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-50" href="{{ route('admin.perfiles.edit', $profile->id) }}" aria-label="Modificar perfil" title="Modificar perfil">
+                                    <a class="icon-button" href="{{ route('admin.perfiles.edit', $profile->id) }}" aria-label="Modificar perfil" title="Modificar perfil">
                                         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 0 1 2.97 2.97L8.25 19.036 4.5 19.5l.464-3.75L16.862 4.487Z" />
                                         </svg>
                                     </a>
-                                    <x-admin.action :action="route('admin.perfiles.estado', $profile->id)" :estado="!$profile->activo" :label="$profile->activo ? 'Inactivar' : 'Activar'" />
+                                    <x-admin.action :action="route('admin.perfiles.estado', $profile->id)" :estado="!$profile->activo" :label="$profile->activo ? 'Inactivar perfil' : 'Activar perfil'" :icon="$profile->activo ? 'off' : 'on'" :danger="$profile->activo" :confirm="$profile->activo ? '¿Inactivar el perfil «'.$profile->nombre.'»?' : null" />
                                 </div>
                             </td>
                         </tr>

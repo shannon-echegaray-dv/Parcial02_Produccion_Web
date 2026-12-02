@@ -37,7 +37,7 @@
                 <h2 class="font-sans text-lg font-bold text-gray-900" tabindex="-1" data-filter-heading>Listado de comentarios</h2>
                 <p class="text-sm text-gray-500">{{ $summary }}</p>
             </div>
-            <div class="overflow-x-auto">
+            <div class="table-scroll">
                 <table class="w-full min-w-[53rem] text-left text-sm">
                     <thead class="bg-gray-50 text-xs font-bold uppercase text-gray-500">
                         <tr>
@@ -61,7 +61,7 @@
                                 <td class="max-w-xs px-4 py-4 whitespace-normal text-gray-700">{{ $comment->producto->nombre }}</td>
                                 <td class="px-4 py-4"><x-admin.status :active="$comment->aprobado" active-label="Aprobado" inactive-label="Pendiente" /></td>
                                 <td class="px-4 py-4">
-                                    <x-admin.action :action="route('admin.comentarios.estado', $comment->id)" :estado="!$comment->aprobado" :label="$comment->aprobado ? 'Desaprobar' : 'Aprobar'" />
+                                    <x-admin.action :action="route('admin.comentarios.estado', $comment->id)" :estado="!$comment->aprobado" :label="$comment->aprobado ? 'Pasar a pendiente' : 'Aprobar comentario'" :icon="$comment->aprobado ? 'pending' : 'approve'" :confirm="$comment->aprobado ? '¿Pasar el comentario a pendiente? Dejará de mostrarse en el producto.' : null" />
                                 </td>
                             </tr>
                         @endforeach
