@@ -1,4 +1,4 @@
-# City Farmac · Parcial 03
+# City Farmac · Parcial 02
 
 Catálogo persistente de City Farmac en Laravel 13. Las migraciones crean las tablas de categorías, marcas, productos y comentarios. El panel permite cargar, editar, activar o inactivar registros y moderar comentarios. El catálogo público lee los datos con Eloquent.
 
@@ -53,7 +53,7 @@ Para editar Blade, CSS o JavaScript durante el desarrollo, ejecutá `composer ru
 
 ## Datos de ejemplo
 
-`DatabaseSeeder` ejecuta `CatalogoSeeder`. Carga **20 productos**, **13 marcas**, **6 categorías principales**, **9 subcategorías** y **30 comentarios**. Conserva las imágenes, los nombres y los siete comentarios del Parcial 02. Incluye seis productos destacados, dos inactivos y comentarios aprobados y pendientes. Los comentarios de ejemplo se reparten entre seis correos ficticios con formato `nombre.apellido@gmail.com`. Si el catálogo ya tiene datos, el seeder no los sobrescribe.
+`DatabaseSeeder` ejecuta `CatalogoSeeder`. Carga **20 productos**, **13 marcas**, **6 categorías principales**, **9 subcategorías** y **30 comentarios**. Conserva las imágenes, los nombres y los siete comentarios del template anterior. Incluye seis productos destacados, dos inactivos y comentarios aprobados y pendientes. Los comentarios de ejemplo se reparten entre seis correos ficticios con formato `nombre.apellido@gmail.com`. Si el catálogo ya tiene datos, el seeder no los sobrescribe.
 
 ## Reglas del catálogo
 
