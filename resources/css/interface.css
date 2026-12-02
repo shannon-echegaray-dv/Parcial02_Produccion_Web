@@ -542,6 +542,8 @@
         font-weight: 700;
     }
 
+    .product-card__badge--rated { background: #f4c04e; color: #3a2a00; }
+
     .product-card__go {
         display: grid;
         width: 1.9rem;

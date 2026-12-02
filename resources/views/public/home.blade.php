@@ -23,7 +23,7 @@
         </div>
         <div class="product-grid product-grid--home">
             @forelse ($products as $product)
-                <x-product-card :product="$product" />
+                <x-product-card :product="$product" :badge="$product->destacado ? null : 'Mejor valorado'" />
             @empty
                 <p class="catalog-empty">No hay productos disponibles.</p>
             @endforelse

@@ -1,12 +1,12 @@
-@props(['product'])
+@props(['product', 'badge' => null])
 
 <article class="product-card">
     <a class="product-card__link" href="{{ route('productos.show', $product->id) }}">
         <div class="product-card__picture">
             <img src="{{ $product->urlImagen() }}" alt="" loading="lazy" decoding="async">
             <span class="product-card__category">{{ $product->categoria->padre?->nombre ?? $product->categoria->nombre }}</span>
-            @if ($product->destacado)
-                <span class="product-card__badge">Destacado</span>
+            @if ($product->destacado || $badge)
+                <span @class(['product-card__badge', 'product-card__badge--rated' => ! $product->destacado])>{{ $badge ?? 'Destacado' }}</span>
             @endif
         </div>
         <div class="product-card__body">
