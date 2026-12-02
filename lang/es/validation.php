@@ -4,6 +4,7 @@ return [
     'between' => [
         'numeric' => 'El campo :attribute debe estar entre :min y :max.',
     ],
+    'array' => 'El campo :attribute no es válido.',
     'boolean' => 'La opción elegida en :attribute no es válida.',
     'decimal' => 'El campo :attribute debe tener hasta :max decimales.',
     'exists' => 'La opción elegida en :attribute no es válida.',
@@ -36,5 +37,8 @@ return [
         'email' => 'correo electrónico',
         'password' => 'contraseña',
         'telefono' => 'teléfono',
+        'perfil_id' => 'perfil',
+        'secciones' => 'secciones',
+        'secciones.*' => 'sección',
     ],
 ];

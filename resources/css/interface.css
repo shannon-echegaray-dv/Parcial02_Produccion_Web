@@ -495,7 +495,7 @@
         .admin-sidebar nav { grid-template-columns: minmax(0, 1fr); }
     }
 
-    @media (max-width: 23rem) {
+    @media (max-width: 26rem) {
         .site-brand__panel { display: none; }
         .site-header__inner--admin .site-brand { font-size: 1rem; }
         .site-header__actions { gap: .35rem; }
