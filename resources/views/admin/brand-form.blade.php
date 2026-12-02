@@ -16,10 +16,7 @@
             @if ($brand)
                 @method('PUT')
             @endif
-            <label class="form-field">
-                Nombre
-                <input class="form-control" type="text" name="nombre" value="{{ is_array(old('nombre')) ? '' : old('nombre', $brand?->nombre) }}" maxlength="120" required>
-            </label>
+            <x-form.input label="Nombre" name="nombre" :value="$brand?->nombre" maxlength="120" required />
             <div class="flex flex-wrap items-center gap-3">
                 <button class="ui-button ui-button--primary" type="submit">{{ $brand ? 'Guardar cambios' : 'Guardar marca' }}</button>
                 <a class="ui-text-link" href="{{ route('admin.marcas.index') }}">Cancelar</a>

@@ -16,22 +16,8 @@
             @if ($category)
                 @method('PUT')
             @endif
-            <label class="form-field">
-                Nombre
-                <input class="form-control" type="text" name="nombre" value="{{ is_array(old('nombre')) ? '' : old('nombre', $category?->nombre) }}" maxlength="120" required>
-            </label>
-            <label class="form-field">
-                Categoría padre
-                <select class="form-control" name="categoria_padre_id" @disabled($hasChildren)>
-                    <option value="">Categoría principal</option>
-                    @foreach ($parentOptions as $option)
-                        <option value="{{ $option->id }}" @selected(old('categoria_padre_id', $parentCategoryId) == $option->id)>{{ $option->nombre }}</option>
-                    @endforeach
-                </select>
-                @if ($hasChildren)
-                    <span class="mt-1 block text-xs font-normal text-gray-600">Esta categoría tiene subcategorías y debe seguir siendo principal.</span>
-                @endif
-            </label>
+            <x-form.input label="Nombre" name="nombre" :value="$category?->nombre" maxlength="120" required />
+            <x-form.select label="Categoría padre" name="categoria_padre_id" :options="$parentOptions->pluck('nombre', 'id')->prepend('Categoría principal', '')" :value="$parentCategoryId" :disabled="$hasChildren" :hint="$hasChildren ? 'Esta categoría tiene subcategorías y debe seguir siendo principal.' : null" />
             <div class="flex flex-wrap items-center gap-3">
                 <button class="ui-button ui-button--primary" type="submit">{{ $category ? 'Guardar cambios' : 'Guardar categoría' }}</button>
                 <a class="ui-text-link" href="{{ route('admin.categorias.index', ['padre' => $parentCategory ?: null]) }}">Cancelar</a>

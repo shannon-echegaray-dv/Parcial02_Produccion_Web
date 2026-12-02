@@ -16,30 +16,11 @@
             @if ($formUser)
                 @method('PUT')
             @endif
-            <label class="form-field">
-                Nombre
-                <input class="form-control" type="text" name="nombre" value="{{ is_array(old('nombre')) ? '' : old('nombre', $formUser?->name) }}" maxlength="120" required>
-            </label>
-            <label class="form-field">
-                Email
-                <input class="form-control" type="email" name="email" value="{{ is_array(old('email')) ? '' : old('email', $formUser?->email) }}" maxlength="255" required>
-            </label>
-            <label class="form-field">
-                Contraseña
-                <input class="form-control" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" @required(!$formUser)>
-            </label>
-            <label class="form-field">
-                Confirmación de contraseña
-                <input class="form-control" type="password" name="password_confirmation" autocomplete="new-password" minlength="8" maxlength="72" @required(!$formUser)>
-            </label>
-            <label class="form-field">
-                Rol
-                <select class="form-control" name="rol" required>
-                    @foreach ($roles as $rol)
-                        <option value="{{ $rol->value }}" @selected(old('rol', $formUser?->rol->value ?? 'usuario') === $rol->value)>{{ $rol->etiqueta() }}</option>
-                    @endforeach
-                </select>
-            </label>
+            <x-form.input label="Nombre" name="nombre" :value="$formUser?->name" maxlength="120" required />
+            <x-form.input label="Email" name="email" type="email" :value="$formUser?->email" maxlength="255" required />
+            <x-form.input label="Contraseña" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" :required="! $formUser" />
+            <x-form.input label="Confirmación de contraseña" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" :required="! $formUser" />
+            <x-form.select label="Rol" name="rol" :options="collect($roles)->mapWithKeys(fn ($rol) => [$rol->value => $rol->etiqueta()])" :value="$formUser?->rol->value ?? 'usuario'" required />
             <div class="flex flex-wrap items-center gap-3">
                 <button class="ui-button ui-button--primary" type="submit">{{ $formUser ? 'Guardar cambios' : 'Guardar usuario' }}</button>
                 <a class="ui-text-link" href="{{ route('admin.usuarios.index') }}">Cancelar</a>

@@ -58,25 +58,9 @@
             <h2 class="text-2xl font-bold text-gray-900">Dejá tu comentario</h2>
             <form class="mt-6 space-y-4 rounded-xl border border-gray-200 bg-white p-5 sm:p-6" action="{{ route('productos.comentarios.store', $product->id) }}" method="post">
                 @csrf
-                <label class="form-field">
-                    Email
-                    <input class="form-control" type="email" name="email" value="{{ is_string(old('email')) ? old('email') : '' }}" maxlength="255" autocomplete="email" required>
-                </label>
-                <label class="form-field">
-                    Comentario
-                    <textarea class="form-control" name="comentario" rows="4" maxlength="2000" required>{{ is_string(old('comentario')) ? old('comentario') : '' }}</textarea>
-                </label>
-                <label class="form-field">
-                    Calificación
-                    <select class="form-control" name="calificacion" required>
-                        <option value="" @selected(!old('calificacion')) disabled>Seleccioná una calificación</option>
-                        <option value="1" @selected(old('calificacion') == 1)>1 - Muy mala</option>
-                        <option value="2" @selected(old('calificacion') == 2)>2 - Mala</option>
-                        <option value="3" @selected(old('calificacion') == 3)>3 - Regular</option>
-                        <option value="4" @selected(old('calificacion') == 4)>4 - Buena</option>
-                        <option value="5" @selected(old('calificacion') == 5)>5 - Excelente</option>
-                    </select>
-                </label>
+                <x-form.input label="Email" name="email" type="email" autocomplete="email" maxlength="255" required />
+                <x-form.textarea label="Comentario" name="comentario" rows="4" maxlength="2000" required />
+                <x-form.select label="Calificación" name="calificacion" :options="[1 => '1 - Muy mala', 2 => '2 - Mala', 3 => '3 - Regular', 4 => '4 - Buena', 5 => '5 - Excelente']" placeholder="Seleccioná una calificación" required />
                 <button class="ui-button ui-button--primary" type="submit">Enviar comentario</button>
             </form>
         </div>

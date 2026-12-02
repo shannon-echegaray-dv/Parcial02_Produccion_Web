@@ -169,6 +169,7 @@
 
     .form-control:hover { border-color: #9fbbab; }
     .form-control:focus-visible { border-color: var(--green); outline: 2px solid #16825a; outline-offset: 1px; }
+    .form-hint { display: block; margin-top: .3rem; color: var(--muted); font-size: .78rem; font-weight: 400; }
     .form-error { margin-top: .3rem; color: #991b1b; font-size: .8rem; font-weight: 600; }
 
     .page-title {

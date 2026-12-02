@@ -15,18 +15,9 @@
             @if ($formProduct)
                 @method('PUT')
             @endif
-            <label class="block text-sm font-semibold text-gray-700 sm:col-span-2">
-                Nombre
-                <input class="form-control" type="text" name="nombre" value="{{ is_array(old('nombre')) ? '' : old('nombre', $formProduct?->nombre) }}" maxlength="180" required>
-            </label>
-            <label class="block text-sm font-semibold text-gray-700 sm:col-span-2">
-                Descripción
-                <textarea class="form-control" name="descripcion" rows="4" maxlength="5000" required>{{ is_array(old('descripcion')) ? '' : old('descripcion', $formProduct?->descripcion) }}</textarea>
-            </label>
-            <label class="block text-sm font-semibold text-gray-700 sm:col-span-2">
-                Precio
-                <input class="form-control" type="number" name="precio" min="0.01" max="9999999999.99" step="0.01" value="{{ is_array(old('precio')) ? '' : old('precio', $formProduct?->precio) }}" required>
-            </label>
+            <x-form.input label="Nombre" name="nombre" :value="$formProduct?->nombre" wrapper="sm:col-span-2" maxlength="180" required />
+            <x-form.textarea label="Descripción" name="descripcion" :value="$formProduct?->descripcion" wrapper="sm:col-span-2" rows="4" maxlength="5000" required />
+            <x-form.input label="Precio" name="precio" type="number" :value="$formProduct?->precio" wrapper="sm:col-span-2" min="0.01" max="9999999999.99" step="0.01" required />
             <label class="form-field">
                 Categoría
                 <select class="form-control" name="categoria_id" id="category-select" required>
@@ -45,24 +36,9 @@
                     @endforeach
                 </select>
             </label>
-            <label class="form-field">
-                Marca
-                <select class="form-control" name="marca_id" required>
-                    <option value="" disabled @selected(!old('marca_id', $formProduct?->marca_id))>Seleccioná una marca</option>
-                    @foreach ($brands as $brand)
-                        <option value="{{ $brand->id }}" @selected(old('marca_id', $formProduct?->marca_id) == $brand->id)>{{ $brand->nombre }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <label class="form-field">
-                Modelo
-                <input class="form-control" type="text" name="modelo" value="{{ is_array(old('modelo')) ? '' : old('modelo', $formProduct?->modelo) }}" maxlength="180" required>
-            </label>
-            <label class="block text-sm font-semibold text-gray-700 sm:col-span-2">
-                Imagen
-                <input class="form-control" type="file" name="imagen" accept="image/jpeg,image/png,image/webp" aria-describedby="formatos-imagen" @required(!$formProduct)>
-                <span id="formatos-imagen" class="mt-1 block text-xs font-normal text-gray-600">JPG, PNG o WebP de hasta 2 MB.</span>
-            </label>
+            <x-form.select label="Marca" name="marca_id" :options="$brands->pluck('nombre', 'id')" :value="$formProduct?->marca_id" placeholder="Seleccioná una marca" required />
+            <x-form.input label="Modelo" name="modelo" :value="$formProduct?->modelo" maxlength="180" required />
+            <x-form.input label="Imagen" name="imagen" type="file" wrapper="sm:col-span-2" accept="image/jpeg,image/png,image/webp" hint="JPG, PNG o WebP de hasta 2 MB." :required="! $formProduct" />
             <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 sm:col-span-2">
                 <input type="hidden" name="destacado" value="0">
                 <input class="accent-green-700" type="checkbox" name="destacado" value="1" @checked(old('destacado', $formProduct?->destacado))>

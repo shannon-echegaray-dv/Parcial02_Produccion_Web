@@ -16,10 +16,7 @@
             @if ($profile)
                 @method('PUT')
             @endif
-            <label class="form-field">
-                Nombre del perfil
-                <input class="form-control" type="text" name="nombre" value="{{ is_array(old('nombre')) ? '' : old('nombre', $profile?->nombre) }}" maxlength="120" required>
-            </label>
+            <x-form.input label="Nombre del perfil" name="nombre" :value="$profile?->nombre" maxlength="120" required />
             @php($marcadas = (array) old('secciones', $profile?->secciones ?? []))
             <fieldset>
                 <legend class="text-sm font-semibold text-gray-700">Secciones con acceso</legend>
