@@ -23,7 +23,7 @@ class ComentarioController extends Controller
         $commentRows = Comentario::with('producto')
             ->when($product, fn ($query) => $query->whereBelongsTo($product, 'producto'))
             ->when($selectedStatus !== '', fn ($query) => $query->where('aprobado', $selectedStatus === 'activos'))
-            ->latest()->orderByDesc('id')->get();
+            ->latest()->orderByDesc('id')->paginate(10)->withQueryString();
 
         return view('admin.comments', compact('allProducts', 'commentRows', 'selectedProductId', 'selectedStatus'));
     }

@@ -5,7 +5,7 @@
 @section('content')
 <section class="py-10 sm:py-14">
     <div class="mx-auto grid w-full max-w-6xl gap-8 px-6 lg:grid-cols-2 lg:gap-12">
-        <div class="flex items-center justify-center rounded-2xl border border-gray-200 bg-white p-6 sm:p-10">
+        <div class="detail-photo flex items-center justify-center rounded-3xl border p-6 sm:p-10">
             <img class="h-80 w-full object-contain" src="{{ $product->urlImagen() }}" alt="{{ $product->nombre }}">
         </div>
         <div class="flex flex-col items-start">
@@ -15,7 +15,7 @@
                 <x-rating :value="$product->ranking" />
                 <span class="text-sm text-gray-600">{{ $comments->count() }} {{ $comments->count() === 1 ? 'comentario' : 'comentarios' }}</span>
             </div>
-            <p class="mt-6 text-3xl font-bold text-gray-900">${{ number_format((float) $product->precio, 2, ',', '.') }}</p>
+            <p class="mt-6 text-3xl font-bold text-green-900">${{ number_format((float) $product->precio, 2, ',', '.') }}</p>
             <p class="mt-5 text-base leading-7 text-gray-600">{{ $product->descripcion }}</p>
 
             <dl class="mt-7 grid w-full gap-4 border-t border-gray-200 pt-5 sm:grid-cols-2">
@@ -43,7 +43,7 @@
                     @foreach ($comments as $comment)
                         <article class="rounded-xl border border-gray-200 bg-white p-5">
                             <div class="flex flex-wrap items-center justify-between gap-3">
-                                <h3 class="font-semibold text-gray-900">{{ $comment->autor ?? 'Cliente' }}</h3>
+                                <h3 class="font-semibold text-gray-900">{{ $comment->emailPublico() }}</h3>
                                 <time class="text-sm text-gray-500" datetime="{{ $comment->created_at->toDateString() }}">{{ $comment->created_at->format('d/m/Y') }}</time>
                             </div>
                             <p class="mt-3 text-sm leading-6 text-gray-700">{{ $comment->comentario }}</p>
@@ -60,11 +60,11 @@
                 @csrf
                 <label class="block text-sm font-semibold text-gray-700">
                     Email
-                    <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required>
+                    <input class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" type="email" name="email" value="{{ is_string(old('email')) ? old('email') : '' }}" maxlength="255" autocomplete="email" required>
                 </label>
                 <label class="block text-sm font-semibold text-gray-700">
                     Comentario
-                    <textarea class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" name="comentario" rows="4" maxlength="2000" required>{{ old('comentario') }}</textarea>
+                    <textarea class="mt-2 block w-full rounded-lg border border-gray-300 p-2 font-normal text-gray-800" name="comentario" rows="4" maxlength="2000" required>{{ is_string(old('comentario')) ? old('comentario') : '' }}</textarea>
                 </label>
                 <label class="block text-sm font-semibold text-gray-700">
                     Calificación

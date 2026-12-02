@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Marca;
 use App\Models\Producto;
+use App\Models\User;
+use App\Support\Busqueda;
 use App\Support\Catalogo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,10 +39,23 @@ class ProductoController extends Controller
         $sort = $request->query('orden');
         $selectedSort = is_string($sort) && isset($sortOptions[$sort]) ? $sort : 'destacados';
 
+        $selectedSearch = Busqueda::texto($request->query('buscar'));
+        $searchPattern = Busqueda::patron($selectedSearch);
+        $activeFilters = array_filter([
+            'buscar' => $selectedSearch,
+            'categoria' => $selectedCategory,
+            'subcategoria' => $selectedSubcategory,
+            'marca' => $selectedBrand,
+        ], fn (string $value) => $value !== '');
+        $filterQuery = $selectedSort === 'destacados' ? $activeFilters : $activeFilters + ['orden' => $selectedSort];
+
         $products = Producto::visibles()->conRanking()
             ->with(['categoria.padre', 'marca'])
             ->enCategoria($categoria, $subcategoria)
-            ->when($marca, fn ($query) => $query->whereBelongsTo($marca, 'marca'));
+            ->when($marca, fn ($query) => $query->whereBelongsTo($marca, 'marca'))
+            ->when($selectedSearch !== '', fn ($query) => $query->where(fn ($fields) => $fields
+                ->whereRaw("LOWER(nombre) LIKE LOWER(?) ESCAPE '!'", [$searchPattern])
+                ->orWhereRaw("LOWER(modelo) LIKE LOWER(?) ESCAPE '!'", [$searchPattern])));
         $nombreNormalizado = fn (Producto $producto) => Str::ascii(Str::lower($producto->nombre));
         $filteredProducts = match ($selectedSort) {
             'ranking' => $products->orderByDesc('ranking')->orderBy('id')->get(),
@@ -51,7 +66,7 @@ class ProductoController extends Controller
 
         return view('public.products', compact(
             'brands', 'categories', 'filteredProducts', 'selectedBrand', 'selectedCategory',
-            'selectedSubcategory', 'selectedSort', 'sortOptions',
+            'selectedSubcategory', 'selectedSort', 'sortOptions', 'selectedSearch', 'activeFilters', 'filterQuery',
         ));
     }
 
@@ -73,13 +88,20 @@ class ProductoController extends Controller
 
     public function comentar(Request $request, string $id): RedirectResponse
     {
-        Producto::visibles()->findOrFail($id);
-        $request->validate([
-            'email' => ['required', 'email', 'max:255'],
+        $producto = Producto::visibles()->findOrFail($id);
+        $datos = $request->validate([
+            'email' => ['required', 'email:rfc', 'max:255'],
             'comentario' => ['required', 'string', 'max:2000'],
             'calificacion' => ['required', 'integer', 'between:1,5'],
         ]);
 
-        return back()->with('success', 'Envío de comentario simulado.');
+        $producto->comentarios()->create([
+            'email' => User::normalizarCorreo($datos['email']),
+            'comentario' => $datos['comentario'],
+            'ranking' => $datos['calificacion'],
+            'ip' => $request->ip(),
+        ]);
+
+        return to_route('productos.show', $producto)->with('success', 'Tu comentario quedó pendiente de moderación.');
     }
 }

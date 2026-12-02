@@ -11,6 +11,15 @@ use Illuminate\Support\Facades\DB;
 
 class CatalogoSeeder extends Seeder
 {
+    private const CORREOS = [
+        'abril.ventaluz@gmail.com',
+        'bruno.claravento@gmail.com',
+        'camila.solamera@gmail.com',
+        'diego.lunamar@gmail.com',
+        'elena.rocaflor@gmail.com',
+        'mateo.riosenda@gmail.com',
+    ];
+
     public function run(): void
     {
         DB::transaction(function (): void {
@@ -61,8 +70,7 @@ class CatalogoSeeder extends Seeder
                 Comentario::create([
                     'id' => $id,
                     'producto_id' => $comentario['productId'],
-                    'autor' => $comentario['author'],
-                    'email' => "cliente{$id}@ejemplo.test",
+                    'email' => self::CORREOS[($id - 1) % count(self::CORREOS)],
                     'comentario' => $comentario['comment'],
                     'ranking' => $comentario['rating'],
                     'ip' => "192.0.2.{$id}",
@@ -75,7 +83,6 @@ class CatalogoSeeder extends Seeder
 
     private function comentariosAdicionales(array $productos): array
     {
-        $autores = ['Ana L.', 'Martín R.', 'Paula B.', 'Damián S.', 'Victoria D.', 'Sol M.'];
         $mensajes = [
             'El envase es práctico y el producto rinde bien.',
             'Llegó bien cerrado y coincide con la descripción.',
@@ -89,7 +96,6 @@ class CatalogoSeeder extends Seeder
         $comentarios = [];
         foreach ($muestras as $indice => $producto) {
             $comentarios[] = [
-                'author' => $autores[$indice % count($autores)],
                 'comment' => $mensajes[$indice % count($mensajes)],
                 'rating' => $producto['rating'],
                 'date' => sprintf('2026-10-%02d', $indice + 1),

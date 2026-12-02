@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('comentarios', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('producto_id')->constrained('productos')->restrictOnDelete();
-            $table->string('autor', 120)->nullable();
             $table->string('email');
             $table->text('comentario');
             $table->unsignedTinyInteger('ranking');

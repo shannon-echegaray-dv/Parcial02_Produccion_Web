@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Enums\RolUsuario;
 use App\Models\Categoria;
 use App\Models\Comentario;
 use App\Models\Marca;
 use App\Models\Producto;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +18,16 @@ class CatalogoPersistenteTest extends TestCase
     use RefreshDatabase;
 
     protected $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $admin = new User(['name' => 'Administración de prueba', 'email' => 'admin-prueba@ejemplo.test', 'password' => 'clave-de-prueba']);
+        $admin->rol = RolUsuario::Admin;
+        $admin->save();
+        $this->actingAs($admin);
+    }
 
     public function test_el_seeder_conserva_el_catalogo_anterior_y_no_sobrescribe_ediciones(): void
     {
@@ -33,10 +45,14 @@ class CatalogoPersistenteTest extends TestCase
             $this->assertDatabaseHas('productos', ['id' => $producto['id'], 'nombre' => $producto['name'], 'imagen' => $producto['image']]);
         }
 
+        $this->assertSame(6, Comentario::distinct('email')->count('email'));
+        $this->assertSame(0, Comentario::where('email', 'not like', '%@gmail.com')->count());
+        $this->assertGreaterThan(0, Comentario::where('aprobado', false)->count());
+        $this->assertGreaterThan(0, Comentario::where('aprobado', true)->count());
+
         foreach ($anterior['comentarios'] as $comentario) {
             $this->assertDatabaseHas('comentarios', [
                 'producto_id' => $comentario['productId'],
-                'autor' => $comentario['author'],
                 'comentario' => $comentario['comment'],
                 'ranking' => $comentario['rating'],
                 'aprobado' => $comentario['approved'],
@@ -156,7 +172,7 @@ class CatalogoPersistenteTest extends TestCase
         $this->post(route('admin.marcas.store'), ['nombre' => 'Marca de prueba'])->assertRedirect();
         $marca = Marca::where('nombre', 'Marca de prueba')->firstOrFail();
         $this->put(route('admin.marcas.update', $marca), ['nombre' => 'Marca corregida'])->assertRedirect();
-        $this->get(route('admin.marcas.index'))->assertOk()->assertSee('Marca corregida');
+        $this->get(route('admin.marcas.index', ['buscar' => 'Marca corregida']))->assertOk()->assertSee('Marca corregida');
     }
 
     public function test_la_moderacion_cambia_los_comentarios_publicos_y_el_promedio(): void
@@ -164,18 +180,18 @@ class CatalogoPersistenteTest extends TestCase
         $detalle = route('productos.show', 1);
         $pendiente = Comentario::findOrFail(7);
         $panel = route('admin.comentarios.index', ['producto' => 1, 'estado' => 'inactivos']);
-        $this->get($panel)->assertOk()->assertSee($pendiente->autor);
-        $this->get($detalle)->assertOk()->assertSee('4,5 de 5')->assertDontSee($pendiente->autor);
+        $this->get($panel)->assertOk()->assertSee($pendiente->comentario);
+        $this->get($detalle)->assertOk()->assertSee('4,5 de 5')->assertDontSee($pendiente->comentario);
 
         $this->from($panel)->put(route('admin.comentarios.estado', $pendiente), ['estado' => 1])
             ->assertRedirect($panel)->assertSessionHas('success', 'Comentario aprobado.');
         $this->assertTrue($pendiente->refresh()->aprobado);
-        $this->get($detalle)->assertOk()->assertSee($pendiente->autor)->assertSee('4,0 de 5');
-        $this->get($panel)->assertOk()->assertDontSee($pendiente->autor);
+        $this->get($detalle)->assertOk()->assertSee($pendiente->comentario)->assertSee('4,0 de 5');
+        $this->get($panel)->assertOk()->assertDontSee($pendiente->comentario);
 
         $this->put(route('admin.comentarios.estado', $pendiente), ['estado' => 0])->assertRedirect();
         $this->assertFalse($pendiente->refresh()->aprobado);
-        $this->get($detalle)->assertOk()->assertDontSee($pendiente->autor)->assertSee('4,5 de 5');
+        $this->get($detalle)->assertOk()->assertDontSee($pendiente->comentario)->assertSee('4,5 de 5');
     }
 
     public function test_inicio_y_catalogo_aplican_los_filtros_y_ordenes_sobre_la_base(): void
@@ -203,6 +219,60 @@ class CatalogoPersistenteTest extends TestCase
         $asc = $this->get(route('productos.index', ['orden' => 'nombre-asc']))->viewData('filteredProducts')->modelKeys();
         $desc = $this->get(route('productos.index', ['orden' => 'nombre-desc']))->viewData('filteredProducts')->modelKeys();
         $this->assertSame(array_reverse($asc), $desc);
+    }
+
+    public function test_el_catalogo_busca_por_nombre_o_modelo_y_combina_filtros(): void
+    {
+        Producto::findOrFail(1)->update(['modelo' => 'SERIE_100% de prueba']);
+        $catalogo = 'productos.index';
+
+        $porNombre = $this->get(route($catalogo, ['buscar' => 'MINERAL 89', 'marca' => 'Vichy']))
+            ->assertOk()->viewData('filteredProducts');
+        $this->assertSame([1], $porNombre->modelKeys());
+
+        $porModelo = $this->get(route($catalogo, ['buscar' => '_100%']))
+            ->assertOk()->viewData('filteredProducts');
+        $this->assertSame([1], $porModelo->modelKeys());
+
+        $otraMarca = $this->get(route($catalogo, ['buscar' => '_100%', 'marca' => 'Dermaglós']))
+            ->assertOk()->viewData('filteredProducts');
+        $this->assertEmpty($otraMarca);
+    }
+
+    public function test_el_panel_pagina_productos_y_conserva_filtros_de_usuarios_y_marcas(): void
+    {
+        for ($numero = 1; $numero <= 12; $numero++) {
+            User::create([
+                'name' => sprintf('Persona %02d', $numero),
+                'email' => "persona{$numero}@filtro.test",
+            ]);
+            Marca::create(['nombre' => sprintf('Marca filtro %02d', $numero), 'activo' => $numero !== 12]);
+        }
+        $inactivo = User::create(['name' => 'Persona 13', 'email' => 'persona13@filtro.test']);
+        $inactivo->forceFill(['activo' => false])->save();
+        $admin = User::create(['name' => 'Persona 14', 'email' => 'persona14@filtro.test']);
+        $admin->forceFill(['rol' => RolUsuario::Admin])->save();
+
+        $usuarios = ['buscar' => '@FILTRO.TEST', 'rol' => RolUsuario::Usuario->value, 'estado' => 'activos'];
+        $respuesta = $this->get(route('admin.usuarios.index', $usuarios))->assertOk();
+        $listado = $respuesta->viewData('users');
+        $this->assertCount(10, $listado);
+        $this->assertSame(12, $listado->total());
+        parse_str(parse_url($listado->nextPageUrl(), PHP_URL_QUERY), $parametros);
+        $this->assertEquals($usuarios + ['page' => 2], $parametros);
+        $this->get($listado->nextPageUrl())->assertOk()->assertSee('Mostrando 11–12 de 12')
+            ->assertSee('Persona 11')->assertDontSee('Persona 13')->assertDontSee('Persona 14');
+
+        $marcas = $this->get(route('admin.marcas.index', ['buscar' => 'marca filtro', 'estado' => 'activas', 'page' => 2]))
+            ->assertOk()->assertSee('Mostrando 11 de 11')->assertSee('Marca filtro 11')->assertDontSee('Marca filtro 12')
+            ->viewData('brands');
+        $this->assertSame(11, $marcas->total());
+        $this->get(route('admin.marcas.index', ['buscar' => 'marca filtro', 'estado' => 'inactivas']))
+            ->assertOk()->assertSee('Marca filtro 12')->assertDontSee('Marca filtro 11');
+
+        $productos = $this->get(route('admin.productos.index', ['page' => 2]))
+            ->assertOk()->assertSee('Mostrando 11–20 de 20')->viewData('filteredProducts');
+        $this->assertSame(range(11, 20), $productos->modelKeys());
     }
 
     private function datosProducto(): array
