@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('perfiles', function (Blueprint $table): void {
             $table->id();
             $table->string('nombre', 120)->unique();
-            $table->json('secciones');
             $table->boolean('activo')->default(true);
             $table->timestamps();
         });

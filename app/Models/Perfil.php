@@ -3,17 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Perfil extends Model
 {
     protected $table = 'perfiles';
 
-    protected $fillable = ['nombre', 'secciones', 'activo'];
+    protected $fillable = ['nombre', 'activo'];
 
     protected function casts(): array
     {
-        return ['secciones' => 'array', 'activo' => 'boolean'];
+        return ['activo' => 'boolean'];
     }
 
     public function usuarios(): HasMany
@@ -21,23 +22,32 @@ class Perfil extends Model
         return $this->hasMany(User::class, 'perfil_id');
     }
 
-    public function tieneSeccion(string $seccion): bool
+    public function secciones(): BelongsToMany
     {
-        return in_array($seccion, $this->secciones ?? [], true);
+        return $this->belongsToMany(Seccion::class, 'perfil_seccion')->orderBy('secciones.id');
     }
 
-    /** Secciones del panel que se pueden asignar a un perfil (el inicio es de acceso libre). */
-    public static function seccionesDisponibles(): array
+    public function tieneSeccion(string $clave): bool
     {
-        return collect(config('panel.secciones'))->except('home')->all();
+        return $this->secciones->contains('clave', $clave);
+    }
+
+    /** Reemplaza las secciones del perfil por las indicadas (claves). */
+    public function sincronizarSecciones(array $claves): void
+    {
+        $this->secciones()->sync(Seccion::whereIn('clave', $claves)->pluck('id'));
+        $this->unsetRelation('secciones');
     }
 
     /** Perfil con acceso a todas las secciones; se crea si todavía no existe. */
     public static function administrador(): self
     {
-        return self::firstOrCreate(
-            ['nombre' => 'Administrador'],
-            ['secciones' => array_keys(self::seccionesDisponibles()), 'activo' => true],
-        );
+        $perfil = self::firstOrCreate(['nombre' => 'Administrador'], ['activo' => true]);
+
+        if ($perfil->wasRecentlyCreated) {
+            $perfil->sincronizarSecciones(array_keys(Seccion::opciones()));
+        }
+
+        return $perfil;
     }
 }

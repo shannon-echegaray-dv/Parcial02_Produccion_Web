@@ -38,7 +38,7 @@
                         <tr @class(['row-inactive' => ! $profile->activo])>
                             <td class="px-4 py-4 font-semibold text-gray-900">{{ $profile->nombre }}</td>
                             <td class="px-4 py-4 whitespace-normal text-gray-700">
-                                {{ collect($profile->secciones)->map(fn ($clave) => $sections[$clave] ?? $clave)->implode(', ') ?: 'Sin acceso al panel' }}
+                                {{ $profile->secciones->pluck('nombre')->implode(', ') ?: 'Sin acceso al panel' }}
                             </td>
                             <td class="px-4 py-4 text-gray-700">{{ $profile->usuarios_count }}</td>
                             <td class="px-4 py-4"><x-admin.status :active="$profile->activo" /></td>

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Perfil;
+use App\Models\Seccion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -15,8 +17,7 @@ class PerfilController extends Controller
     public function index(): View
     {
         return view('admin.profiles', [
-            'profiles' => Perfil::withCount('usuarios')->orderBy('nombre')->orderBy('id')->paginate(10)->withQueryString(),
-            'sections' => Perfil::seccionesDisponibles(),
+            'profiles' => Perfil::with('secciones')->withCount('usuarios')->orderBy('nombre')->orderBy('id')->paginate(10)->withQueryString(),
         ]);
     }
 
@@ -32,7 +33,11 @@ class PerfilController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Perfil::create($this->validar($request));
+        $datos = $this->validar($request);
+        DB::transaction(function () use ($datos): void {
+            $perfil = Perfil::create(['nombre' => $datos['nombre']]);
+            $perfil->sincronizarSecciones($datos['secciones']);
+        });
 
         return to_route('admin.perfiles.index')->with('success', 'Perfil creado.');
     }
@@ -46,7 +51,10 @@ class PerfilController extends Controller
             throw ValidationException::withMessages(['secciones' => 'Tu perfil debe conservar el acceso a Perfiles.']);
         }
 
-        $perfil->update($datos);
+        DB::transaction(function () use ($perfil, $datos): void {
+            $perfil->update(['nombre' => $datos['nombre']]);
+            $perfil->sincronizarSecciones($datos['secciones']);
+        });
 
         return to_route('admin.perfiles.index')->with('success', 'Perfil actualizado.');
     }
@@ -70,7 +78,7 @@ class PerfilController extends Controller
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:120', Rule::unique(Perfil::class, 'nombre')->ignore($perfil?->id)],
             'secciones' => ['nullable', 'array'],
-            'secciones.*' => ['string', Rule::in(array_keys(Perfil::seccionesDisponibles()))],
+            'secciones.*' => ['string', Rule::exists(Seccion::class, 'clave')],
         ]);
         $datos['secciones'] = array_values(array_unique($datos['secciones'] ?? []));
 
@@ -84,6 +92,6 @@ class PerfilController extends Controller
 
     private function form(?Perfil $profile): View
     {
-        return view('admin.profile-form', ['profile' => $profile, 'sections' => Perfil::seccionesDisponibles()]);
+        return view('admin.profile-form', ['profile' => $profile?->load('secciones'), 'sections' => Seccion::opciones()]);
     }
 }

@@ -16,7 +16,11 @@ class PerfilesSeeder extends Seeder
             'Catálogo' => ['products', 'categories', 'brands'],
             'Moderador' => ['comments'],
         ] as $nombre => $secciones) {
-            Perfil::firstOrCreate(['nombre' => $nombre], ['secciones' => $secciones, 'activo' => true]);
+            $perfil = Perfil::firstOrCreate(['nombre' => $nombre], ['activo' => true]);
+
+            if ($perfil->wasRecentlyCreated) {
+                $perfil->sincronizarSecciones($secciones);
+            }
         }
     }
 }

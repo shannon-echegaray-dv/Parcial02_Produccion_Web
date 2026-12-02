@@ -34,7 +34,7 @@ class User extends Authenticatable
     /** Puede entrar al panel: cuenta activa con un perfil activo que tenga al menos una sección. */
     public function puedeAdministrar(): bool
     {
-        return $this->activo && $this->perfil?->activo === true && ! empty($this->perfil->secciones);
+        return $this->activo && $this->perfil?->activo === true && $this->perfil->secciones->isNotEmpty();
     }
 
     /** El inicio del panel es libre para quien puede administrar; el resto depende del perfil. */

@@ -17,7 +17,7 @@
                 @method('PUT')
             @endif
             <x-form.input label="Nombre del perfil" name="nombre" :value="$profile?->nombre" maxlength="120" required />
-            @php($marcadas = (array) old('secciones', $profile?->secciones ?? []))
+            @php($marcadas = (array) old('secciones', $profile?->secciones->pluck('clave')->all() ?? []))
             <fieldset>
                 <legend class="text-sm font-semibold text-gray-700">Secciones con acceso</legend>
                 <div class="mt-3 grid gap-3 sm:grid-cols-2">

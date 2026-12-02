@@ -132,11 +132,12 @@ class AccesoYComentariosTest extends TestCase
         $this->post(route('admin.perfiles.store'), ['nombre' => 'Soporte', 'secciones' => ['products', 'products', 'comments']])
             ->assertRedirect(route('admin.perfiles.index'))->assertSessionHas('success', 'Perfil creado.');
         $soporte = Perfil::where('nombre', 'Soporte')->firstOrFail();
-        $this->assertSame(['products', 'comments'], $soporte->secciones);
+        $this->assertEqualsCanonicalizing(['products', 'comments'], $soporte->secciones->pluck('clave')->all());
         $this->assertTrue($soporte->activo);
 
         $this->put(route('admin.perfiles.update', $soporte), ['nombre' => 'Soporte', 'secciones' => ['brands']])->assertRedirect();
-        $this->assertSame(['brands'], $soporte->refresh()->secciones);
+        $this->assertSame(['brands'], $soporte->refresh()->secciones->pluck('clave')->all());
+        $this->assertDatabaseCount('perfil_seccion', Perfil::withCount('secciones')->get()->sum('secciones_count'));
 
         $this->from(route('admin.perfiles.create'))->post(route('admin.perfiles.store'), ['nombre' => 'Soporte', 'secciones' => ['inexistente']])
             ->assertSessionHasErrors(['nombre', 'secciones.0']);
