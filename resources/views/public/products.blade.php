@@ -6,6 +6,7 @@
 <section class="site-width">
     <header class="catalog-title">
         <h1>Catálogo de productos</h1>
+        <p>Farmacia, perfumería y cuidado personal. Filtrá por categoría o marca y ordená como prefieras.</p>
     </header>
 
     <form class="catalog-layout" action="{{ route('productos.index') }}" method="get" data-live-filter="catalog-results">

@@ -75,7 +75,9 @@ class ProductoController extends Controller
         $product = Producto::visibles()->conRanking()->with(['marca', 'categoria.padre'])->findOrFail($id);
         $comments = $product->comentarios()->aprobados()->latest()->orderByDesc('id')->get();
 
-        return view('public.product-detail', compact('product', 'comments'));
+        $distribution = collect(range(5, 1))->mapWithKeys(fn (int $stars) => [$stars => $comments->where('ranking', $stars)->count()]);
+
+        return view('public.product-detail', compact('product', 'comments', 'distribution'));
     }
 
     public function imagen(Producto $producto): StreamedResponse

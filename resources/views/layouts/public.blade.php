@@ -15,6 +15,10 @@
             @endcan
         </nav>
         <div class="site-header__actions">
+            <form class="site-search" action="{{ route('productos.index') }}" method="get" role="search">
+                <label class="sr-only" for="header-search">Buscar productos</label>
+                <input id="header-search" class="site-search__input" type="search" name="buscar" placeholder="Buscar productos" maxlength="100">
+            </form>
             @auth
                 <x-logout />
             @else
